@@ -530,14 +530,35 @@
 
   <!-- Sync / Share Modal -->
   <div id="sync-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 backdrop-blur-sm p-4" role="dialog" aria-modal="true" aria-labelledby="sync-title">
-    <div class="w-full max-w-lg rounded-2xl bg-[var(--card)] border border-[var(--border)] p-5 space-y-4 shadow-2xl">
+    <div class="w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-2xl bg-[var(--card)] border border-[var(--border)] p-5 space-y-4 shadow-2xl">
       <div class="flex items-center justify-between">
-        <h3 id="sync-title" class="text-base sm:text-lg font-bold">🔗 与旅伴同步查看与勾选进度</h3>
+        <h3 id="sync-title" class="text-base sm:text-lg font-bold">☁️ 全自动云同步 & 旅伴口令</h3>
         <button id="close-sync" type="button" class="w-8 h-8 rounded-lg hover:bg-[var(--accent)] flex items-center justify-center text-base cursor-pointer">✕</button>
       </div>
 
-      <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">
-        本网页无需注册账号即可在旅伴间同步<strong>清单勾选、自定义项、每日相册链接与随手记</strong>：可复制<strong>同步链接</strong>（打开即合并），或在微信互发<strong>同步口令</strong>点击合并。
+      <!-- Cloudflare R2 Auto-Sync Block (shared with archive.html) -->
+      <div class="rounded-xl bg-teal-600/[0.06] border border-teal-600/30 p-3.5 space-y-2.5 text-xs">
+        <div class="flex items-center justify-between gap-2">
+          <span class="font-bold text-sm text-[var(--foreground)]">☁️ Cloudflare R2 全自动云同步</span>
+          <span id="cloud-sync-pill" class="px-2 py-0.5 rounded-full text-[11px] font-medium bg-[var(--background)] border border-[var(--border)] text-[var(--muted-foreground)]">未配置</span>
+        </div>
+        <p class="text-[var(--muted-foreground)] leading-relaxed">
+          与「📸 影像归档工具」共用同一套配置（填一次两页自动互通）：清单勾选、自定义项、每日相册链接与随手记将自动双向云同步。
+        </p>
+        <div class="space-y-2">
+          <input id="trip-cloud-url" type="url" placeholder="Cloudflare Worker URL（如 https://ltravel-archive.xxx.workers.dev）"
+            class="w-full px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] font-mono text-xs text-[var(--foreground)]" />
+          <input id="trip-cloud-token" type="password" placeholder="访问口令（SECRET_TOKEN）"
+            class="w-full px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] font-mono text-xs text-[var(--foreground)]" />
+          <div class="flex flex-wrap gap-2">
+            <button id="btn-trip-cloud-save" type="button" class="px-3 py-1.5 rounded-lg bg-teal-600 hover:bg-teal-700 text-white font-semibold cursor-pointer">保存并开启自动同步</button>
+            <button id="btn-trip-cloud-pull" type="button" class="px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--accent)] font-medium cursor-pointer">🔄 立即同步</button>
+          </div>
+        </div>
+      </div>
+
+      <p class="text-xs text-[var(--muted-foreground)] leading-relaxed pt-1 border-t border-[var(--border)]">
+        <strong>离线备用方式</strong>（无网或未配 R2 时）：仍可通过微信互发同步口令或链接合并清单勾选、自定义项与每日笔记。
       </p>
 
       <div class="space-y-2">
@@ -1131,6 +1152,137 @@
       }
     }
 
+    const CLOUD_KEY = 'travel_archive_cloud_v1';
+    const CLOUD_STATE_NAME = 'nz-trip-2026';
+    let _suppressCloudPush = false;
+    let _cloudPushTimer = null;
+
+    function getCloudConfig() {
+      try { return JSON.parse(localStorage.getItem(CLOUD_KEY) || '{}'); } catch (e) { return {}; }
+    }
+
+    function updateCloudSyncUI(statusText) {
+      const cfg = getCloudConfig();
+      const btn = document.getElementById('btn-sync');
+      const pill = document.getElementById('cloud-sync-pill');
+      if (btn) {
+        if (cfg.url) {
+          btn.innerHTML = `<span>☁️</span><span class="hidden sm:inline">${statusText || '已云同步'}</span>`;
+        } else {
+          btn.innerHTML = '<span>🔗</span><span class="hidden sm:inline">旅伴同步</span>';
+        }
+      }
+      if (pill) {
+        if (cfg.url) {
+          pill.textContent = statusText ? `✅ ${statusText}` : '✅ 已开启自动同步';
+          pill.className = 'px-2 py-0.5 rounded-full text-[11px] font-medium bg-emerald-500/15 text-emerald-700 dark:text-emerald-300';
+        } else {
+          pill.textContent = '未配置';
+          pill.className = 'px-2 py-0.5 rounded-full text-[11px] font-medium bg-[var(--background)] border border-[var(--border)] text-[var(--muted-foreground)]';
+        }
+      }
+    }
+
+    async function pushStateToCloud() {
+      const cfg = getCloudConfig();
+      if (!cfg.url) return false;
+      updateCloudSyncUI('同步中...');
+      try {
+        const res = await fetch(cfg.url.replace(/\/$/, '') + '/api/state?key=' + CLOUD_STATE_NAME, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + (cfg.token || '') },
+          body: JSON.stringify({
+            checked: state.checked,
+            custom: state.custom,
+            dailyNotes: state.dailyNotes,
+            updatedAt: Date.now()
+          })
+        });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        updateCloudSyncUI('已云同步');
+        return true;
+      } catch (e) {
+        updateCloudSyncUI('离线暂存');
+        return false;
+      }
+    }
+
+    function scheduleCloudPush() {
+      if (_suppressCloudPush || !getCloudConfig().url) return;
+      clearTimeout(_cloudPushTimer);
+      _cloudPushTimer = setTimeout(() => { pushStateToCloud(); }, 700);
+    }
+
+    async function pullStateFromCloud(silent) {
+      const cfg = getCloudConfig();
+      if (!cfg.url) {
+        if (!silent) showToast('请先填写 Cloudflare Worker URL 与口令');
+        return false;
+      }
+      updateCloudSyncUI('同步中...');
+      try {
+        const res = await fetch(cfg.url.replace(/\/$/, '') + '/api/state?key=' + CLOUD_STATE_NAME, {
+          headers: { 'Authorization': 'Bearer ' + (cfg.token || '') }
+        });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const remote = await res.json();
+        const hasRemoteData = remote && (
+          (remote.checked && Object.keys(remote.checked).length > 0) ||
+          (Array.isArray(remote.custom) && remote.custom.length > 0) ||
+          (remote.dailyNotes && Object.keys(remote.dailyNotes).length > 0)
+        );
+
+        if (hasRemoteData) {
+          _suppressCloudPush = true;
+          // Merge checked items (union of checked truthy values; if remote has explicit false/true and local untouched, adopt remote)
+          if (remote.checked && typeof remote.checked === 'object') {
+            state.checked = { ...remote.checked, ...state.checked };
+            Object.keys(remote.checked).forEach(k => {
+              if (remote.checked[k]) state.checked[k] = true;
+            });
+          }
+          // Merge custom items by id
+          const existingIds = new Set(state.custom.map(x => x.id));
+          (remote.custom || []).forEach(item => {
+            if (item && item.id && item.text && !existingIds.has(item.id)) {
+              state.custom.push(item);
+              existingIds.add(item.id);
+            }
+          });
+          // Merge daily notes
+          if (remote.dailyNotes && typeof remote.dailyNotes === 'object') {
+            Object.keys(remote.dailyNotes).forEach(dayId => {
+              const inc = remote.dailyNotes[dayId];
+              if (!inc || typeof inc !== 'object') return;
+              const cur = getDayNote(dayId);
+              if (inc.albumUrl && !cur.albumUrl) cur.albumUrl = inc.albumUrl;
+              if (inc.spend && !cur.spend) cur.spend = inc.spend;
+              if (inc.note) {
+                if (!cur.note) cur.note = inc.note;
+                else if (inc.note.length > cur.note.length && inc.note.includes(cur.note)) cur.note = inc.note;
+              }
+              if (Array.isArray(inc.moods)) {
+                cur.moods = Array.from(new Set([...(cur.moods || []), ...inc.moods]));
+              }
+            });
+          }
+          saveState();
+          _suppressCloudPush = false;
+          renderDateTabs();
+          renderDayPanel(false);
+          renderChecklists();
+        }
+        // Push merged state back so cloud has both devices' latest changes
+        await pushStateToCloud();
+        if (!silent) showToast('✅ 已与 Cloudflare R2 完成双向云同步');
+        return true;
+      } catch (e) {
+        updateCloudSyncUI('同步失败');
+        if (!silent) showToast('❌ 云同步失败，请检查 Worker 代码是否已更新并部署');
+        return false;
+      }
+    }
+
     function saveState() {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify({
@@ -1139,6 +1291,7 @@
           dailyNotes: state.dailyNotes
         }));
       } catch (e) {}
+      scheduleCloudPush();
     }
 
     function encodeSyncCode() {
@@ -1634,8 +1787,14 @@
       const exportInput = document.getElementById('sync-export-code');
       const importInput = document.getElementById('sync-import-code');
       const feedback = document.getElementById('sync-feedback');
+      const cloudUrlEl = document.getElementById('trip-cloud-url');
+      const cloudTokEl = document.getElementById('trip-cloud-token');
 
       function openModal() {
+        const cfg = getCloudConfig();
+        if (cloudUrlEl) cloudUrlEl.value = cfg.url || '';
+        if (cloudTokEl) cloudTokEl.value = cfg.token || '';
+        updateCloudSyncUI();
         exportInput.value = encodeSyncCode();
         importInput.value = '';
         feedback.textContent = '';
@@ -1650,6 +1809,27 @@
       document.getElementById('btn-sync').addEventListener('click', openModal);
       document.getElementById('close-sync').addEventListener('click', closeModal);
       modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
+
+      document.getElementById('btn-trip-cloud-save')?.addEventListener('click', async () => {
+        const url = (cloudUrlEl?.value || '').trim();
+        const token = (cloudTokEl?.value || '').trim();
+        localStorage.setItem(CLOUD_KEY, JSON.stringify({ url, token }));
+        updateCloudSyncUI();
+        if (url) {
+          feedback.textContent = '⏳ 正在连接 Cloudflare R2 并同步...';
+          const ok = await pullStateFromCloud(false);
+          feedback.textContent = ok
+            ? '✅ 已开启全自动云同步！两台手机和影像归档工具现已实时互通。'
+            : '❌ 连接失败，请确认 Worker 代码已更新为最新版并检查口令。';
+        } else {
+          feedback.textContent = '已关闭云同步，切回本地 + 口令同步模式。';
+        }
+      });
+
+      document.getElementById('btn-trip-cloud-pull')?.addEventListener('click', async () => {
+        const ok = await pullStateFromCloud(false);
+        if (ok) feedback.textContent = '✅ 已与云端完成双向同步！';
+      });
 
       document.getElementById('btn-copy-code').addEventListener('click', () => {
         const code = encodeSyncCode();
@@ -1682,6 +1862,11 @@
           feedback.textContent = '❌ 同步码格式无效，请确认完整复制了旅伴发来的口令。';
         }
       });
+
+      updateCloudSyncUI();
+      if (getCloudConfig().url) {
+        pullStateFromCloud(true);
+      }
     }
 
     // ===== INTERACTIVE SOUTH ISLAND REAL DRIVING ROUTE MAP =====
