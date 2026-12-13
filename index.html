@@ -6,6 +6,8 @@
   <title>新西兰南岛圣诞跨年自驾手账 | 2026.12.24 – 2027.01.02</title>
   <meta name="description" content="2026年12月24日香港西九龙出发，经广州白云机场直飞基督城，新西兰南岛8天7晚圣诞跨年自驾完整行程、住宿、Google Maps导航与可同步行李清单。" />
   <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
   <style>
     :root {
       --background: #f3f7f6;
@@ -30,6 +32,15 @@
     }
     html {
       scroll-behavior: smooth;
+    }
+    #nz-route-map {
+      height: 440px;
+      width: 100%;
+      border-radius: 1rem;
+      z-index: 1;
+    }
+    @media (max-width: 640px) {
+      #nz-route-map { height: 340px; }
     }
 
     /* New Zealand Glacier & Alpine Accent Tokens (scoped, does not override host theme vars) */
@@ -157,6 +168,7 @@
 
       <nav class="flex items-center gap-1 sm:gap-2 overflow-x-auto no-scrollbar text-xs sm:text-sm font-medium">
         <a href="#overview" class="px-2.5 py-1.5 rounded-lg hover:bg-[var(--accent)] text-[var(--foreground)] whitespace-nowrap transition-colors">概览</a>
+        <a href="#route-map" class="px-2.5 py-1.5 rounded-lg hover:bg-[var(--accent)] text-[var(--foreground)] whitespace-nowrap transition-colors">路线地图</a>
         <a href="#itinerary" class="px-2.5 py-1.5 rounded-lg hover:bg-[var(--accent)] text-[var(--foreground)] whitespace-nowrap transition-colors">每日行程</a>
         <a href="#stays" class="px-2.5 py-1.5 rounded-lg hover:bg-[var(--accent)] text-[var(--foreground)] whitespace-nowrap transition-colors">住宿</a>
         <a href="#checklists" class="px-2.5 py-1.5 rounded-lg hover:bg-[var(--accent)] text-[var(--foreground)] whitespace-nowrap transition-colors">清单</a>
@@ -376,6 +388,50 @@
             <div>Wang：<code class="text-xs font-mono">E1185****</code></div>
             <div>Zhao：<code class="text-xs font-mono">E1186****</code></div>
             <div>必办：起飞前 24h 填报 <strong class="text-[var(--foreground)]">NZTD</strong></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- INTERACTIVE SOUTH ISLAND REAL DRIVING ROUTE MAP -->
+    <section id="route-map" class="scroll-mt-16 space-y-4">
+      <div class="flex flex-wrap items-end justify-between gap-2">
+        <div>
+          <h2 class="text-xl sm:text-2xl font-bold tracking-tight flex items-center gap-2">
+            <span>🗺️ 新西兰南岛真实自驾路线图</span>
+            <span id="route-status-badge" class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-teal-600/15 text-teal-700 dark:text-teal-300">🛣️ 加载真实公路路线...</span>
+          </h2>
+          <p class="text-xs sm:text-sm text-[var(--muted-foreground)]">基于 Google 地图底图串联 D2–D8 实际公路轨迹，点击日期高亮当日路段并一键跳转 Google Maps 多点导航</p>
+        </div>
+        <div class="inline-flex p-0.5 rounded-xl bg-[var(--card)] border border-[var(--border)] text-xs">
+          <button type="button" data-basemap="google_road" class="basemap-btn px-2.5 py-1 rounded-lg font-medium cursor-pointer bg-teal-600 text-white">🗺️ Google 街道</button>
+          <button type="button" data-basemap="google_sat" class="basemap-btn px-2.5 py-1 rounded-lg font-medium cursor-pointer text-[var(--muted-foreground)] hover:text-[var(--foreground)]">🛰️ Google 卫星</button>
+          <button type="button" data-basemap="google_terrain" class="basemap-btn px-2.5 py-1 rounded-lg font-medium cursor-pointer text-[var(--muted-foreground)] hover:text-[var(--foreground)]">⛰️ 地形</button>
+        </div>
+      </div>
+
+      <div class="rounded-2xl bg-[var(--card)] border border-[var(--border)] p-3.5 sm:p-5 space-y-3.5 shadow-sm">
+        <!-- Day Filter Pills -->
+        <div id="map-day-pills" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+          <!-- Rendered by JS -->
+        </div>
+
+        <!-- Interactive Map Container -->
+        <div class="relative">
+          <div id="nz-route-map" class="border border-[var(--border)]"></div>
+        </div>
+
+        <!-- Selected Route Summary + Google Maps Multi-Stop Launch -->
+        <div id="map-route-footer" class="rounded-xl bg-[var(--background)] border border-[var(--border)] p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="space-y-1 min-w-0">
+            <div id="map-route-title" class="text-xs sm:text-sm font-bold text-[var(--foreground)]"></div>
+            <div id="map-route-stops" class="text-[11px] sm:text-xs text-[var(--muted-foreground)] leading-relaxed"></div>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <a id="btn-open-gmaps-dir" href="#" target="_blank" rel="noopener noreferrer"
+              class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold transition-colors shadow-sm whitespace-nowrap">
+              <span>📍</span><span id="btn-open-gmaps-label">在 Google Maps 打开导航</span><span>↗</span>
+            </a>
           </div>
         </div>
       </div>
@@ -1628,10 +1684,347 @@
       });
     }
 
+    // ===== INTERACTIVE SOUTH ISLAND REAL DRIVING ROUTE MAP =====
+    const ROUTE_CACHE_KEY = 'nz_trip_2026_osrm_routes_v1';
+
+    const ROUTE_LEGS = [
+      {
+        id: 'D2', label: 'D2 · 12/26', short: '基督城 → 蒂马鲁', color: '#0d9488',
+        driveText: '约 175 km · ~2h 15m（SH1 平原高速）',
+        stops: [
+          { name: 'YESAWAY 提车门店', lat: -43.4856, lng: 172.5425, q: '153 Orchard Road, Harewood, Christchurch' },
+          { name: 'Westend Stories Cafe', lat: -43.5326, lng: 172.6317, q: 'Westend Stories Cafe, Christchurch' },
+          { name: 'Westfield Riccarton', lat: -43.5309, lng: 172.5986, q: 'Westfield Riccarton, Christchurch' },
+          { name: 'Timaru 民宿 (Bernie)', lat: -44.3970, lng: 171.2550, q: '334 Stafford Street, Timaru' }
+        ],
+        fallback: [[-43.4856,172.5425],[-43.5326,172.6317],[-43.5309,172.5986],[-43.7555,172.0226],[-43.9031,171.7497],[-44.2436,171.2815],[-44.3970,171.2550]]
+      },
+      {
+        id: 'D3', label: 'D3 · 12/27', short: '蒂马鲁 → 蒂卡波 → 库克山 → 皇后镇', color: '#2563eb',
+        driveText: '约 465 km · ~6h（SH8 → SH80 → Lindis Pass → SH6）',
+        stops: [
+          { name: 'Timaru 出发', lat: -44.3970, lng: 171.2550, q: '334 Stafford Street, Timaru' },
+          { name: 'Fairlie Bakehouse 肉派', lat: -44.1021, lng: 170.8295, q: 'Fairlie Bakehouse, Fairlie' },
+          { name: '蒂卡波湖 & 牧羊人教堂', lat: -44.0033, lng: 170.4824, q: 'Church of the Good Shepherd, Lake Tekapo' },
+          { name: '普卡基高山三文鱼', lat: -44.1856, lng: 170.1466, q: 'Mt Cook Alpine Salmon Shop, Lake Pukaki' },
+          { name: '库克山 Hooker Valley / Hermitage', lat: -43.7346, lng: 170.0962, q: 'The Hermitage Hotel, Aoraki Mount Cook' },
+          { name: 'Lindis Pass 山口', lat: -44.5882, lng: 169.6401, q: 'Lindis Pass Viewpoint, New Zealand' },
+          { name: '皇后镇亚瑟小径度假屋', lat: -44.9922, lng: 168.6708, q: '17 Arthurs Track, Arthurs Point, Queenstown' }
+        ],
+        fallback: [[-44.3970,171.2550],[-44.1021,170.8295],[-44.0033,170.4824],[-44.1856,170.1466],[-43.7346,170.0962],[-44.2586,170.0994],[-44.4929,169.9693],[-44.5882,169.6401],[-45.0389,169.2003],[-45.0126,168.8950],[-44.9922,168.6708]]
+      },
+      {
+        id: 'D4', label: 'D4 · 12/28', short: '皇后镇 ↔ 蒂阿瑙 → 米尔福德峡湾', color: '#7c3aed',
+        driveText: '自驾往返 344 km + RealNZ 峡湾观光大巴（虚线段）',
+        stops: [
+          { name: '皇后镇民宿出发', lat: -44.9922, lng: 168.6708, q: '17 Arthurs Track, Arthurs Point, Queenstown' },
+          { name: 'RealNZ 蒂阿瑙签到中心', lat: -45.4150, lng: 167.7165, q: '85 Lakefront Drive, Te Anau' },
+          { name: '米尔福德峡湾游船 (大巴)', lat: -44.6716, lng: 167.9256, q: 'Milford Sound, New Zealand', bus: true }
+        ],
+        busFromIndex: 1,
+        fallback: [[-44.9922,168.6708],[-45.3324,168.7167],[-45.5565,168.2500],[-45.4150,167.7165],[-45.0830,167.9680],[-44.7640,167.9860],[-44.6716,167.9256]]
+      },
+      {
+        id: 'D5', label: 'D5 · 12/29', short: '皇后镇 ↔ 格林诺基天堂之路 · Skyline', color: '#ea580c',
+        driveText: '约 95 km · ~1h 45m（瓦卡蒂普湖景观公路）',
+        stops: [
+          { name: '亚瑟小径度假屋', lat: -44.9922, lng: 168.6708, q: '17 Arthurs Track, Arthurs Point, Queenstown' },
+          { name: '格林诺基红房子 & 栈桥', lat: -44.8504, lng: 168.3849, q: 'Glenorchy Wharf, New Zealand' },
+          { name: 'Shotover 美食街 (Ferg/Taco)', lat: -45.0317, lng: 168.6594, q: '65 Shotover Street, Queenstown' },
+          { name: 'Skyline Queenstown 缆车', lat: -45.0273, lng: 168.6562, q: 'Skyline Queenstown, Brecon Street' }
+        ],
+        fallback: [[-44.9922,168.6708],[-45.0317,168.6594],[-45.0160,168.5200],[-44.8504,168.3849],[-45.0317,168.6594],[-45.0273,168.6562]]
+      },
+      {
+        id: 'D6', label: 'D6 · 12/30', short: '克伦威尔樱桃 → 瓦纳卡 → 奥马拉马 → 农场', color: '#db2777',
+        driveText: '约 375 km · ~4h 50m（SH6 → SH8 → SH83）',
+        stops: [
+          { name: '皇后镇民宿退房', lat: -44.9922, lng: 168.6708, q: '17 Arthurs Track, Arthurs Point, Queenstown' },
+          { name: 'Cheeki Cherries 摘樱桃', lat: -45.0518, lng: 169.1704, q: 'Cheeki Cherries, 216 Ripponvale Road, Cromwell' },
+          { name: '瓦纳卡孤独的树 & Kai Kikokiko', lat: -44.6951, lng: 169.1365, q: 'Kai Kikokiko, 139 Ardmore Street, Wanaka' },
+          { name: '奥马拉马温泉 / 粘土悬崖', lat: -44.4929, lng: 169.9693, q: 'Hot Tubs Omarama, New Zealand' },
+          { name: '大象岩 Elephant Rocks', lat: -44.8819, lng: 170.6463, q: 'Elephant Rocks, Duntroon, New Zealand' },
+          { name: 'Five Forks 农场小屋 (观星)', lat: -45.0630, lng: 170.6889, q: '21 Turnbulls Road, Five Forks, Oamaru' }
+        ],
+        fallback: [[-44.9922,168.6708],[-45.0518,169.1704],[-44.6951,169.1365],[-44.5882,169.6401],[-44.4929,169.9693],[-44.7310,170.4680],[-44.8819,170.6463],[-45.0630,170.6889]]
+      },
+      {
+        id: 'D7', label: 'D7 · 12/31', short: '农场 → 奥马鲁古董街 → 基督城跨年', color: '#d97706',
+        driveText: '约 270 km · ~4h（SH1 东海岸北上）',
+        stops: [
+          { name: 'Five Forks 农场出发', lat: -45.0630, lng: 170.6889, q: '21 Turnbulls Road, Five Forks, Oamaru' },
+          { name: '奥马鲁维多利亚古董街', lat: -45.1011, lng: 170.9715, q: 'Steampunk HQ, 1 Humber Street, Oamaru' },
+          { name: '基督城跨年公寓 (118 Salisbury)', lat: -43.5245, lng: 172.6377, q: '118 Salisbury Street, Christchurch' },
+          { name: 'Chiwahwah 晚餐 & 北哈格利烟火', lat: -43.5322, lng: 172.6334, q: 'Chiwahwah Mexican Cantina Bar, Christchurch' }
+        ],
+        fallback: [[-45.0630,170.6889],[-45.1011,170.9715],[-44.3970,171.2550],[-43.9031,171.7497],[-43.5245,172.6377],[-43.5322,172.6334]]
+      },
+      {
+        id: 'D8', label: 'D8 · 01/01', short: '基督城植物园 → 南极中心 → 还车返程', color: '#059669',
+        driveText: '约 25 km · 市区及机场周边',
+        stops: [
+          { name: '跨年公寓退房', lat: -43.5245, lng: 172.6377, q: '118 Salisbury Street, Christchurch' },
+          { name: '基督城植物园 & 雅芳河', lat: -43.5305, lng: 172.6203, q: 'Christchurch Botanic Gardens' },
+          { name: '国际南极中心', lat: -43.4892, lng: 172.5484, q: 'International Antarctic Centre, Christchurch' },
+          { name: 'YESAWAY 还车 & 基督城机场', lat: -43.4894, lng: 172.5322, q: 'Christchurch International Airport' }
+        ],
+        fallback: [[-43.5245,172.6377],[-43.5305,172.6203],[-43.4892,172.5484],[-43.4894,172.5322]]
+      }
+    ];
+
+    let routeMap = null;
+    let routeBaseLayer = null;
+    let routeOverlayGroup = null;
+    let selectedMapDay = 'ALL';
+    let osrmGeometries = {}; // { D2: [[lat,lng],...], ... }
+
+    function gmapsDirUrl(queries) {
+      return 'https://www.google.com/maps/dir/' + queries.map(q => encodeURIComponent(q)).join('/');
+    }
+
+    function setMapBaseLayer(type) {
+      if (!routeMap || typeof L === 'undefined') return;
+      if (routeBaseLayer) routeMap.removeLayer(routeBaseLayer);
+      const urls = {
+        google_road: 'https://mt{s}.google.com/vt/lyrs=m&hl=zh-CN&x={x}&y={y}&z={z}',
+        google_sat: 'https://mt{s}.google.com/vt/lyrs=y&hl=zh-CN&x={x}&y={y}&z={z}',
+        google_terrain: 'https://mt{s}.google.com/vt/lyrs=p&hl=zh-CN&x={x}&y={y}&z={z}'
+      };
+      routeBaseLayer = L.tileLayer(urls[type] || urls.google_road, {
+        subdomains: ['0', '1', '2', '3'],
+        maxZoom: 19,
+        attribution: '&copy; Google Maps'
+      }).addTo(routeMap);
+    }
+
+    function renderMapDayPills() {
+      const wrap = document.getElementById('map-day-pills');
+      if (!wrap) return;
+      const pills = [
+        { id: 'ALL', label: '🗺️ 南岛全程环线', color: '#0d9488' },
+        ...ROUTE_LEGS.map(l => ({ id: l.id, label: l.label, color: l.color }))
+      ];
+      wrap.innerHTML = pills.map(p => {
+        const on = p.id === selectedMapDay;
+        return `
+          <button type="button" data-map-day="${p.id}"
+            class="map-day-pill shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-semibold cursor-pointer transition-colors ${
+              on
+                ? 'bg-teal-600 text-white border-teal-600 shadow-sm'
+                : 'bg-[var(--background)] text-[var(--foreground)] border-[var(--border)] hover:bg-[var(--accent)]'
+            }">
+            ${p.id !== 'ALL' ? `<span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${p.color};${on ? 'border:1.5px solid #fff;' : ''}"></span>` : ''}
+            <span>${p.label}</span>
+          </button>
+        `;
+      }).join('');
+
+      wrap.querySelectorAll('.map-day-pill').forEach(btn => {
+        btn.addEventListener('click', () => {
+          selectedMapDay = btn.dataset.mapDay;
+          renderMapDayPills();
+          drawRouteLayers(true);
+        });
+      });
+    }
+
+    function drawRouteLayers(shouldFit) {
+      if (!routeMap || !routeOverlayGroup || typeof L === 'undefined') return;
+      routeOverlayGroup.clearLayers();
+      const bounds = [];
+
+      ROUTE_LEGS.forEach(leg => {
+        const isFocus = selectedMapDay === 'ALL' || selectedMapDay === leg.id;
+        const opacity = isFocus ? 0.92 : 0.2;
+        const weight = isFocus ? (selectedMapDay === 'ALL' ? 4 : 5.5) : 3;
+
+        const geom = osrmGeometries[leg.id];
+        if (leg.id === 'D4' && geom && geom.drive && geom.bus) {
+          L.polyline(geom.drive, { color: leg.color, weight, opacity }).addTo(routeOverlayGroup);
+          L.polyline(geom.bus, { color: leg.color, weight, opacity, dashArray: '8, 7' }).addTo(routeOverlayGroup);
+          if (isFocus) { geom.drive.forEach(p => bounds.push(p)); geom.bus.forEach(p => bounds.push(p)); }
+        } else {
+          const pts = (geom && Array.isArray(geom)) ? geom : leg.fallback;
+          L.polyline(pts, {
+            color: leg.color,
+            weight,
+            opacity,
+            dashArray: (!geom && leg.id === 'D4') ? '8, 6' : null
+          }).addTo(routeOverlayGroup);
+          if (isFocus) pts.forEach(p => bounds.push(p));
+        }
+
+        // Draw stop markers for focused leg(s)
+        if (isFocus) {
+          leg.stops.forEach((st, idx) => {
+            const marker = L.circleMarker([st.lat, st.lng], {
+              radius: selectedMapDay === 'ALL' ? 5.5 : 7,
+              color: '#ffffff',
+              weight: 2,
+              fillColor: leg.color,
+              fillOpacity: 1
+            }).addTo(routeOverlayGroup);
+
+            const popupHtml = `
+              <div style="min-width:170px;font-family:inherit;line-height:1.45">
+                <div style="font-size:11px;font-weight:700;color:${leg.color}">${leg.label} · 第 ${idx + 1} 站</div>
+                <div style="font-size:13px;font-weight:700;margin:2px 0 6px">${escapeHtml(st.name)}</div>
+                <div style="display:flex;gap:6px;flex-wrap:wrap">
+                  <a href="${mapsUrl(st.q)}" target="_blank" rel="noopener noreferrer"
+                    style="background:#0d9488;color:#fff;padding:4px 8px;border-radius:6px;font-size:11px;text-decoration:none;font-weight:600">📍 Google 导航 ↗</a>
+                  <a href="#itinerary" onclick="window.__jumpToDay && window.__jumpToDay('${leg.id}')"
+                    style="background:#f1f5f9;color:#0f172a;padding:4px 8px;border-radius:6px;font-size:11px;text-decoration:none;font-weight:600">📋 看当日行程</a>
+                </div>
+              </div>
+            `;
+            marker.bindPopup(popupHtml);
+            if (selectedMapDay !== 'ALL') {
+              marker.bindTooltip(`${idx + 1}. ${st.name}`, { direction: 'top', offset: [0, -6] });
+            }
+          });
+        }
+      });
+
+      if (shouldFit && bounds.length) {
+        routeMap.fitBounds(bounds, { padding: [28, 28] });
+      }
+      updateRouteFooter();
+    }
+
+    function updateRouteFooter() {
+      const titleEl = document.getElementById('map-route-title');
+      const stopsEl = document.getElementById('map-route-stops');
+      const btn = document.getElementById('btn-open-gmaps-dir');
+      const btnLbl = document.getElementById('btn-open-gmaps-label');
+
+      if (selectedMapDay === 'ALL') {
+        titleEl.textContent = '🗺️ 南岛 8 天大环线总览（约 1,750 km · 基督城起止零回头路）';
+        stopsEl.textContent = '基督城 → 蒂马鲁 → 蒂卡波湖 → 库克山 → 皇后镇 → 蒂阿瑙/米尔福德峡湾 → 格林诺基 → 克伦威尔樱桃 → 瓦纳卡 → 奥马拉马 → Five Forks 农场 → 奥马鲁 → 基督城';
+        btn.href = gmapsDirUrl([
+          'Christchurch International Airport',
+          'Timaru, New Zealand',
+          'Lake Tekapo, New Zealand',
+          'Aoraki Mount Cook Village, New Zealand',
+          'Queenstown, New Zealand',
+          'Te Anau, New Zealand',
+          'Milford Sound, New Zealand',
+          'Cromwell, New Zealand',
+          'Wanaka, New Zealand',
+          'Oamaru, New Zealand',
+          'Christchurch, New Zealand'
+        ]);
+        btnLbl.textContent = '在 Google Maps 打开南岛大环线';
+      } else {
+        const leg = ROUTE_LEGS.find(l => l.id === selectedMapDay);
+        if (!leg) return;
+        titleEl.innerHTML = `<span class="inline-block w-2.5 h-2.5 rounded-full mr-1.5 align-middle" style="background:${leg.color}"></span>${leg.label}：${escapeHtml(leg.short)}（${escapeHtml(leg.driveText)}）`;
+        stopsEl.textContent = '串联途经：' + leg.stops.map((s, i) => `${i + 1}. ${s.name}`).join(' → ');
+        btn.href = gmapsDirUrl(leg.stops.map(s => s.q));
+        btnLbl.textContent = `在 Google Maps 打开 ${leg.id} 完整导航`;
+      }
+    }
+
+    async function fetchOsrmSegment(coordsLatLng) {
+      const coordStr = coordsLatLng.map(p => `${p[1]},${p[0]}`).join(';');
+      const url = `https://router.project-osrm.org/route/v1/driving/${coordStr}?overview=full&geometries=geojson`;
+      const res = await fetch(url);
+      if (!res.ok) throw new Error('OSRM failed');
+      const data = await res.json();
+      const coords = data?.routes?.[0]?.geometry?.coordinates;
+      if (!Array.isArray(coords) || !coords.length) throw new Error('Empty route');
+      // Convert [lng, lat] -> [lat, lng], thin slightly for storage
+      const step = coords.length > 500 ? Math.ceil(coords.length / 450) : 1;
+      const out = [];
+      for (let i = 0; i < coords.length; i += step) {
+        out.push([Number(coords[i][1].toFixed(5)), Number(coords[i][0].toFixed(5))]);
+      }
+      const last = coords[coords.length - 1];
+      out.push([Number(last[1].toFixed(5)), Number(last[0].toFixed(5))]);
+      return out;
+    }
+
+    async function loadRealRoadRoutes() {
+      const badge = document.getElementById('route-status-badge');
+      try {
+        const cached = JSON.parse(localStorage.getItem(ROUTE_CACHE_KEY) || 'null');
+        if (cached && cached.D2 && cached.D3 && cached.D6 && cached.D7) {
+          osrmGeometries = cached;
+          drawRouteLayers(true);
+          if (badge) badge.textContent = '✅ 已加载真实公路路线';
+          return;
+        }
+      } catch (e) {}
+
+      try {
+        const tasks = ROUTE_LEGS.map(async (leg) => {
+          if (leg.id === 'D4') {
+            const [drive, bus] = await Promise.all([
+              fetchOsrmSegment([[leg.stops[0].lat, leg.stops[0].lng], [leg.stops[1].lat, leg.stops[1].lng]]),
+              fetchOsrmSegment([[leg.stops[1].lat, leg.stops[1].lng], [leg.stops[2].lat, leg.stops[2].lng]])
+            ]);
+            osrmGeometries[leg.id] = { drive, bus };
+          } else {
+            const pts = leg.stops.map(s => [s.lat, s.lng]);
+            osrmGeometries[leg.id] = await fetchOsrmSegment(pts);
+          }
+        });
+        await Promise.allSettled(tasks);
+        if (Object.keys(osrmGeometries).length >= 5) {
+          try { localStorage.setItem(ROUTE_CACHE_KEY, JSON.stringify(osrmGeometries)); } catch (e) {}
+          drawRouteLayers(true);
+          if (badge) badge.textContent = '✅ 已加载真实公路路线';
+        } else if (badge) {
+          badge.textContent = '🗺️ 公路节点连线（点击按钮可开 Google 实时导航）';
+        }
+      } catch (e) {
+        if (badge) badge.textContent = '🗺️ 公路节点连线（点击按钮可开 Google 实时导航）';
+      }
+    }
+
+    window.__jumpToDay = function(dayId) {
+      if (ITINERARY.some(d => d.id === dayId)) {
+        state.activeDay = dayId;
+        renderDateTabs();
+        renderDayPanel(true);
+      }
+    };
+
+    function initRouteMap() {
+      const mapEl = document.getElementById('nz-route-map');
+      if (!mapEl) return;
+      renderMapDayPills();
+      updateRouteFooter();
+
+      if (typeof L === 'undefined') {
+        mapEl.innerHTML = '<div class="h-full flex items-center justify-center text-xs text-[var(--muted-foreground)] p-4 text-center">离线模式下地图底图暂不可用，请点击下方按钮直接打开 Google Maps 导航。</div>';
+        return;
+      }
+
+      routeMap = L.map('nz-route-map', { scrollWheelZoom: false }).setView([-44.35, 170.2], 7);
+      setMapBaseLayer('google_road');
+      routeOverlayGroup = L.layerGroup().addTo(routeMap);
+
+      document.querySelectorAll('.basemap-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const type = btn.dataset.basemap;
+          setMapBaseLayer(type);
+          document.querySelectorAll('.basemap-btn').forEach(b => {
+            const on = b.dataset.basemap === type;
+            b.className = 'basemap-btn px-2.5 py-1 rounded-lg font-medium cursor-pointer ' +
+              (on ? 'bg-teal-600 text-white' : 'text-[var(--muted-foreground)] hover:text-[var(--foreground)]');
+          });
+        });
+      });
+
+      drawRouteLayers(true);
+      loadRealRoadRoutes();
+    }
+
     // ===== INIT =====
     loadState();
     initMotion();
     initSyncModal();
+    initRouteMap();
     updateCountdown();
     setInterval(updateCountdown, 1000);
     renderDateTabs();
