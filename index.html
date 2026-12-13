@@ -1,0 +1,1441 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>新西兰南岛圣诞跨年自驾手账 | 2026.12.24 – 2027.01.02</title>
+  <meta name="description" content="2026年12月24日香港西九龙出发，经广州白云机场直飞基督城，新西兰南岛8天7晚圣诞跨年自驾完整行程、住宿、Google Maps导航与可同步行李清单。" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --background: #f3f7f6;
+      --card: #ffffff;
+      --border: #dce7e5;
+      --foreground: #0f2428;
+      --muted-foreground: #526a6e;
+      --accent: #e6f2f0;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --background: #091316;
+        --card: #102026;
+        --border: #1e353d;
+        --foreground: #ecfdf5;
+        --muted-foreground: #94b3b8;
+        --accent: #183038;
+      }
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", Roboto, sans-serif;
+    }
+    html {
+      scroll-behavior: smooth;
+    }
+
+    /* New Zealand Glacier & Alpine Accent Tokens (scoped, does not override host theme vars) */
+    .nz-hero-bg {
+      background: linear-gradient(180deg, #0b3b49 0%, #0f5b6b 42%, #138a8a 78%, #1ea69a 100%);
+    }
+
+    /* Gentle SVG Hero Animations */
+    @keyframes nzFloatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+    @keyframes nzDriftCloud {
+      0% { transform: translateX(-18px); opacity: 0.72; }
+      50% { transform: translateX(22px); opacity: 0.92; }
+      100% { transform: translateX(-18px); opacity: 0.72; }
+    }
+    @keyframes nzDriftCloudReverse {
+      0% { transform: translateX(16px); opacity: 0.65; }
+      50% { transform: translateX(-20px); opacity: 0.88; }
+      100% { transform: translateX(16px); opacity: 0.65; }
+    }
+    @keyframes nzShimmer {
+      0%, 100% { opacity: 0.35; transform: scaleX(0.96); }
+      50% { opacity: 0.78; transform: scaleX(1.04); }
+    }
+    @keyframes nzTwinkle {
+      0%, 100% { opacity: 0.3; transform: scale(0.85); }
+      50% { opacity: 1; transform: scale(1.2); }
+    }
+    @keyframes nzSway {
+      0%, 100% { transform: rotate(-2.5deg); }
+      50% { transform: rotate(2.5deg); }
+    }
+
+    .anim-float { animation: nzFloatSlow 6s ease-in-out infinite; }
+    .anim-cloud-1 { animation: nzDriftCloud 16s ease-in-out infinite; }
+    .anim-cloud-2 { animation: nzDriftCloudReverse 20s ease-in-out infinite; }
+    .anim-shimmer { animation: nzShimmer 4.5s ease-in-out infinite; transform-origin: center; }
+    .anim-twinkle { animation: nzTwinkle 3.2s ease-in-out infinite; transform-origin: center; }
+    .anim-twinkle-delay { animation: nzTwinkle 4.1s ease-in-out 1.2s infinite; transform-origin: center; }
+    .anim-sway { animation: nzSway 4.8s ease-in-out infinite; transform-origin: bottom center; }
+    .anim-sway-delay { animation: nzSway 5.4s ease-in-out 0.9s infinite; transform-origin: bottom center; }
+
+    /* Bounce transitions when switching dates */
+    @keyframes tabBounce {
+      0% { transform: scale(0.92); }
+      55% { transform: scale(1.07); }
+      80% { transform: scale(0.98); }
+      100% { transform: scale(1); }
+    }
+    @keyframes panelBounce {
+      0% { opacity: 0; transform: translateY(18px) scale(0.985); }
+      60% { opacity: 1; transform: translateY(-4px) scale(1.005); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes cardPop {
+      0% { opacity: 0; transform: translateY(12px); }
+      70% { opacity: 1; transform: translateY(-2px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+
+    .tab-active-bounce {
+      animation: tabBounce 0.42s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+    .panel-bounce {
+      animation: panelBounce 0.46s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+    .timeline-item-pop {
+      animation: cardPop 0.38s cubic-bezier(0.34, 1.56, 0.64, 1) backwards;
+    }
+
+    /* Hide scrollbar for horizontal date tabs */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Reduced Motion Support (both OS preference and manual user toggle) */
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .anim-float, .anim-cloud-1, .anim-cloud-2, .anim-shimmer,
+      .anim-twinkle, .anim-twinkle-delay, .anim-sway, .anim-sway-delay,
+      .tab-active-bounce, .panel-bounce, .timeline-item-pop {
+        animation: none !important;
+        transition: none !important;
+      }
+    }
+    html.reduce-motion {
+      scroll-behavior: auto;
+    }
+    html.reduce-motion .anim-float,
+    html.reduce-motion .anim-cloud-1,
+    html.reduce-motion .anim-cloud-2,
+    html.reduce-motion .anim-shimmer,
+    html.reduce-motion .anim-twinkle,
+    html.reduce-motion .anim-twinkle-delay,
+    html.reduce-motion .anim-sway,
+    html.reduce-motion .anim-sway-delay,
+    html.reduce-motion .tab-active-bounce,
+    html.reduce-motion .panel-bounce,
+    html.reduce-motion .timeline-item-pop {
+      animation: none !important;
+      transition: none !important;
+    }
+
+    /* Custom checkbox tick */
+    .nz-check:checked + label .check-box {
+      background-color: #0d9488;
+      border-color: #0d9488;
+    }
+    .nz-check:checked + label .check-text {
+      text-decoration: line-through;
+      opacity: 0.58;
+    }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
+
+  <!-- Sticky Top Navigation -->
+  <header class="sticky top-0 z-40 border-b border-[var(--border)] bg-[var(--card)]/90 backdrop-blur-md">
+    <div class="max-w-5xl mx-auto px-3 sm:px-6 h-14 flex items-center justify-between gap-2">
+      <a href="#overview" class="flex items-center gap-2 font-semibold text-sm sm:text-base tracking-tight text-[var(--foreground)] shrink-0">
+        <span class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-teal-600 text-white text-xs font-bold">NZ</span>
+        <span class="hidden xs:inline">南岛自驾手账</span>
+      </a>
+
+      <nav class="flex items-center gap-1 sm:gap-2 overflow-x-auto no-scrollbar text-xs sm:text-sm font-medium">
+        <a href="#overview" class="px-2.5 py-1.5 rounded-lg hover:bg-[var(--accent)] text-[var(--foreground)] whitespace-nowrap transition-colors">概览</a>
+        <a href="#itinerary" class="px-2.5 py-1.5 rounded-lg hover:bg-[var(--accent)] text-[var(--foreground)] whitespace-nowrap transition-colors">每日行程</a>
+        <a href="#stays" class="px-2.5 py-1.5 rounded-lg hover:bg-[var(--accent)] text-[var(--foreground)] whitespace-nowrap transition-colors">住宿</a>
+        <a href="#checklists" class="px-2.5 py-1.5 rounded-lg hover:bg-[var(--accent)] text-[var(--foreground)] whitespace-nowrap transition-colors">清单</a>
+      </nav>
+
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button id="btn-sync" type="button" title="与旅伴同步查看和勾选进度"
+          class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-teal-600 hover:bg-teal-700 text-white text-xs font-medium transition-colors cursor-pointer">
+          <span>🔗</span><span class="hidden sm:inline">旅伴同步</span>
+        </button>
+        <button id="btn-motion" type="button" aria-pressed="false" title="切换减少动态效果"
+          class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--accent)] text-[var(--foreground)] text-xs font-medium transition-colors cursor-pointer">
+          <span id="motion-icon">✨</span><span id="motion-label" class="hidden md:inline">动态: 开</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-5xl mx-auto px-3 sm:px-6 pb-16 space-y-8">
+
+    <!-- HERO SECTION -->
+    <section id="overview" class="pt-4 sm:pt-6 space-y-5">
+      <div class="relative rounded-2xl overflow-hidden nz-hero-bg text-white shadow-lg">
+        <!-- Animated New Zealand Alpine & Lake Tekapo SVG Illustration -->
+        <div class="relative w-full h-56 sm:h-72 overflow-hidden">
+          <svg viewBox="0 0 1000 320" preserveAspectRatio="xMidYMid slice" class="w-full h-full block" role="img" aria-label="新西兰南岛库克山与蒂卡波湖插图">
+            <defs>
+              <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#082f49" />
+                <stop offset="52%" stop-color="#0e7490" />
+                <stop offset="100%" stop-color="#2dd4bf" />
+              </linearGradient>
+              <linearGradient id="lakeGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#14b8a6" />
+                <stop offset="50%" stop-color="#0d9488" />
+                <stop offset="100%" stop-color="#0f4c5c" />
+              </linearGradient>
+              <linearGradient id="sunGlow" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#fde68a" stop-opacity="0.95" />
+                <stop offset="100%" stop-color="#f59e0b" stop-opacity="0" />
+              </linearGradient>
+            </defs>
+
+            <!-- Sky -->
+            <rect width="1000" height="210" fill="url(#skyGrad)" />
+
+            <!-- Southern Cross Twinkling Stars -->
+            <g fill="#fef9c3">
+              <circle cx="120" cy="42" r="2.2" class="anim-twinkle" />
+              <circle cx="155" cy="68" r="1.7" class="anim-twinkle-delay" />
+              <circle cx="96" cy="74" r="1.5" class="anim-twinkle" />
+              <circle cx="128" cy="96" r="2.0" class="anim-twinkle-delay" />
+              <circle cx="830" cy="36" r="2.1" class="anim-twinkle" />
+              <circle cx="885" cy="58" r="1.6" class="anim-twinkle-delay" />
+              <circle cx="760" cy="52" r="1.4" class="anim-twinkle" />
+            </g>
+
+            <!-- Warm Summer Sun / Glow -->
+            <circle cx="740" cy="95" r="56" fill="#fde68a" opacity="0.22" class="anim-float" />
+            <circle cx="740" cy="95" r="26" fill="#fef3c7" opacity="0.92" class="anim-float" />
+
+            <!-- Gently Drifting Clouds -->
+            <g class="anim-cloud-1" fill="#ffffff" opacity="0.82">
+              <ellipse cx="260" cy="68" rx="48" ry="13" />
+              <ellipse cx="290" cy="62" rx="34" ry="14" />
+              <ellipse cx="236" cy="71" rx="28" ry="10" />
+            </g>
+            <g class="anim-cloud-2" fill="#ffffff" opacity="0.72">
+              <ellipse cx="640" cy="54" rx="56" ry="14" />
+              <ellipse cx="678" cy="48" rx="38" ry="13" />
+              <ellipse cx="612" cy="56" rx="32" ry="10" />
+            </g>
+
+            <!-- Far Southern Alps & Aoraki Mount Cook -->
+            <polygon points="0,210 140,108 260,175 415,62 560,168 690,94 840,170 960,112 1000,145 1000,210" fill="#1e3a5f" opacity="0.82" />
+            <!-- Snow Caps -->
+            <polygon points="415,62 365,112 394,106 416,120 442,102 465,114" fill="#f0fdfa" opacity="0.95" />
+            <polygon points="690,94 652,126 675,121 694,132 720,119" fill="#f0fdfa" opacity="0.9" />
+            <polygon points="140,108 106,136 128,131 146,142 168,130" fill="#e0f2fe" opacity="0.85" />
+
+            <!-- Mid-ground Rolling Golden Tussock Hills -->
+            <path d="M0,210 Q180,158 370,194 T760,188 T1000,172 L1000,215 L0,215 Z" fill="#115e59" />
+            <path d="M0,212 Q220,178 460,206 T1000,192 L1000,215 L0,215 Z" fill="#134e4a" />
+
+            <!-- Glacial Lake Tekapo -->
+            <rect y="208" width="1000" height="112" fill="url(#lakeGrad)" />
+
+            <!-- Lake Shimmering Reflections -->
+            <g class="anim-shimmer" fill="#99f6e4" opacity="0.45">
+              <rect x="695" y="226" width="90" height="4" rx="2" />
+              <rect x="712" y="238" width="60" height="3.5" rx="2" />
+              <rect x="722" y="250" width="38" height="3" rx="1.5" />
+              <rect x="370" y="232" width="105" height="3" rx="1.5" opacity="0.55" />
+              <rect x="392" y="246" width="66" height="2.5" rx="1.2" opacity="0.45" />
+              <rect x="130" y="262" width="84" height="2.5" rx="1.2" opacity="0.35" />
+            </g>
+
+            <!-- Church of the Good Shepherd Silhouette on Right Shore -->
+            <g transform="translate(790, 175)">
+              <path d="M-24,38 Q28,28 96,38 L120,45 L-42,45 Z" fill="#0f3d3e" />
+              <polygon points="10,16 32,2 54,16 54,38 10,38" fill="#1e293b" />
+              <polygon points="8,16 32,0 56,16" fill="#334155" />
+              <rect x="27" y="20" width="10" height="14" rx="5" fill="#fde68a" opacity="0.85" />
+            </g>
+
+            <!-- Foreground Swaying Lupins & Grass -->
+            <g transform="translate(80, 315)" class="anim-sway">
+              <line x1="0" y1="0" x2="0" y2="-44" stroke="#065f46" stroke-width="3" />
+              <ellipse cx="0" cy="-42" rx="7" ry="18" fill="#f472b6" opacity="0.92" />
+              <ellipse cx="0" cy="-52" rx="4.5" ry="10" fill="#fbcfe8" />
+            </g>
+            <g transform="translate(112, 318)" class="anim-sway-delay">
+              <line x1="0" y1="0" x2="0" y2="-38" stroke="#065f46" stroke-width="3" />
+              <ellipse cx="0" cy="-36" rx="6.5" ry="15" fill="#c084fc" opacity="0.9" />
+              <ellipse cx="0" cy="-45" rx="4" ry="8" fill="#e9d5ff" />
+            </g>
+            <g transform="translate(142, 320)" class="anim-sway">
+              <line x1="0" y1="0" x2="0" y2="-32" stroke="#065f46" stroke-width="2.5" />
+              <ellipse cx="0" cy="-30" rx="5.5" ry="13" fill="#fb7185" opacity="0.88" />
+            </g>
+            <g transform="translate(915, 318)" class="anim-sway-delay">
+              <line x1="0" y1="0" x2="0" y2="-40" stroke="#065f46" stroke-width="3" />
+              <ellipse cx="0" cy="-38" rx="6.5" ry="16" fill="#f472b6" opacity="0.9" />
+            </g>
+            <g transform="translate(944, 320)" class="anim-sway">
+              <line x1="0" y1="0" x2="0" y2="-34" stroke="#065f46" stroke-width="2.5" />
+              <ellipse cx="0" cy="-32" rx="5.5" ry="13" fill="#a855f7" opacity="0.88" />
+            </g>
+          </svg>
+
+          <!-- Overlay Hero Text + Countdown -->
+          <div class="absolute inset-0 bg-gradient-to-t from-slate-950/75 via-slate-950/25 to-transparent flex flex-col justify-end p-4 sm:p-7">
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+              <div class="space-y-1.5">
+                <p class="text-xs sm:text-sm font-medium tracking-wider uppercase text-teal-200">
+                  2026.12.24 香港西九龙出发 · 2027.01.02 抵穗 · 9天环线
+                </p>
+                <h1 class="text-2xl sm:text-4xl font-bold tracking-tight text-white">
+                  新西兰南岛 · 圣诞跨年自驾手账
+                </h1>
+                <p class="text-xs sm:text-sm text-teal-50/90 max-w-xl">
+                  冰川湖泊 · 库克山徒步 · 米尔福德峡湾 · 克伦威尔樱桃 · 奥马拉马私汤 · 基督城跨年烟火
+                </p>
+              </div>
+
+              <!-- Live Departure Countdown -->
+              <div class="bg-slate-950/55 backdrop-blur-md border border-white/20 rounded-xl px-3.5 py-2.5 shrink-0">
+                <div id="countdown-label" class="text-xs text-teal-200 mb-1 font-medium">距离香港西九龙 G6550 发车</div>
+                <div class="flex items-center gap-2 sm:gap-3 font-mono tabular-nums text-white">
+                  <div class="text-center"><span id="cd-days" class="text-xl sm:text-2xl font-bold block leading-none">--</span><span class="text-xs text-teal-200/90">天</span></div>
+                  <span class="text-teal-300/70 font-bold">:</span>
+                  <div class="text-center"><span id="cd-hours" class="text-xl sm:text-2xl font-bold block leading-none">--</span><span class="text-xs text-teal-200/90">时</span></div>
+                  <span class="text-teal-300/70 font-bold">:</span>
+                  <div class="text-center"><span id="cd-mins" class="text-xl sm:text-2xl font-bold block leading-none">--</span><span class="text-xs text-teal-200/90">分</span></div>
+                  <span class="text-teal-300/70 font-bold">:</span>
+                  <div class="text-center"><span id="cd-secs" class="text-xl sm:text-2xl font-bold block leading-none">--</span><span class="text-xs text-teal-200/90">秒</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Key Logistics Cards (Rail, Flights, Car Rental, Entry Docs) -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+        <!-- HSR -->
+        <div class="rounded-xl bg-[var(--card)] border border-[var(--border)] p-4 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="inline-flex items-center gap-1.5 text-xs font-semibold px-2 py-0.5 rounded-md bg-indigo-500/15 text-indigo-600 dark:text-indigo-300">🚄 12/24 高铁出发</span>
+            <span class="text-xs font-mono font-semibold text-[var(--muted-foreground)]">G6550</span>
+          </div>
+          <div class="text-sm font-semibold">香港西九龙 → 广州东站</div>
+          <div class="text-xs text-[var(--muted-foreground)] space-y-0.5 leading-relaxed">
+            <div>发车：<strong class="text-[var(--foreground)]">12/24 18:54</strong>（约 20:35 抵）</div>
+            <div>座位：<strong class="text-[var(--foreground)]">04车 01A</strong></div>
+            <div>转乘：抵东站打车/地铁约 50 分至白云机场 T2</div>
+          </div>
+        </div>
+
+        <!-- Flights -->
+        <div class="rounded-xl bg-[var(--card)] border border-[var(--border)] p-4 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="inline-flex items-center gap-1.5 text-xs font-semibold px-2 py-0.5 rounded-md bg-sky-500/15 text-sky-600 dark:text-sky-300">✈️ 南航国际往返</span>
+            <span class="text-xs font-mono font-semibold text-[var(--muted-foreground)]">MH0***</span>
+          </div>
+          <div class="text-sm font-semibold">广州白云 ↔ 基督城</div>
+          <div class="text-xs text-[var(--muted-foreground)] space-y-0.5 leading-relaxed">
+            <div>去程：<strong class="text-[var(--foreground)]">CZ617</strong>（12/25 16:10 抵 CHC）</div>
+            <div>返程：<strong class="text-[var(--foreground)]">CZ618</strong>（01/01 <strong class="text-[var(--foreground)]">22:30</strong>→05:10）</div>
+            <div>行李：K舱 · 免费托运 <strong class="text-[var(--foreground)]">2件/人</strong></div>
+          </div>
+        </div>
+
+        <!-- Car Rental -->
+        <div class="rounded-xl bg-[var(--card)] border border-[var(--border)] p-4 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="inline-flex items-center gap-1.5 text-xs font-semibold px-2 py-0.5 rounded-md bg-teal-500/15 text-teal-700 dark:text-teal-300">🚙 YESAWAY 租车</span>
+            <span class="text-xs font-mono font-semibold text-[var(--muted-foreground)]">2028****</span>
+          </div>
+          <div class="text-sm font-semibold">斯巴鲁森林人 四驱 SUV</div>
+          <div class="text-xs text-[var(--muted-foreground)] space-y-0.5 leading-relaxed">
+            <div>取车：<strong class="text-[var(--foreground)]">12/26 09:30</strong>（机场2号门接驳）</div>
+            <div>还车：<strong class="text-[var(--foreground)]">01/01 19:30</strong>（全险已付 NZD 0）</div>
+            <div>微信：<code class="text-xs">yesawaychristchurch</code></div>
+          </div>
+        </div>
+
+        <!-- Visa / Entry -->
+        <div class="rounded-xl bg-[var(--card)] border border-[var(--border)] p-4 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="inline-flex items-center gap-1.5 text-xs font-semibold px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">🛂 入境与证件</span>
+            <span class="text-xs font-semibold text-emerald-600 dark:text-emerald-400">已获批</span>
+          </div>
+          <div class="text-sm font-semibold">香港特区护照 + NZeTA</div>
+          <div class="text-xs text-[var(--muted-foreground)] space-y-0.5 leading-relaxed">
+            <div>Wang：<code class="text-xs font-mono">E1185****</code></div>
+            <div>Zhao：<code class="text-xs font-mono">E1186****</code></div>
+            <div>必办：起飞前 24h 填报 <strong class="text-[var(--foreground)]">NZTD</strong></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- DAILY ITINERARY SECTION -->
+    <section id="itinerary" class="scroll-mt-16 space-y-4">
+      <div class="flex flex-wrap items-end justify-between gap-2">
+        <div>
+          <h2 class="text-xl sm:text-2xl font-bold tracking-tight">每日详细行程</h2>
+          <p class="text-xs sm:text-sm text-[var(--muted-foreground)]">点击上方日期切换日程，点击任意目的地即可直接打开 Google Maps 导航</p>
+        </div>
+        <div class="text-xs text-[var(--muted-foreground)] flex items-center gap-2">
+          <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300 font-semibold">⭐ 必去</span>
+          <span>表示核心重点行程</span>
+        </div>
+      </div>
+
+      <!-- Date Switcher Strip -->
+      <div id="date-tabs" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1" role="tablist" aria-label="选择旅行日期">
+        <!-- Rendered by JS -->
+      </div>
+
+      <!-- Active Day Timeline Panel -->
+      <div id="day-panel" class="rounded-2xl bg-[var(--card)] border border-[var(--border)] p-4 sm:p-6 space-y-5">
+        <!-- Rendered by JS -->
+      </div>
+    </section>
+
+    <!-- ACCOMMODATIONS SECTION -->
+    <section id="stays" class="scroll-mt-16 space-y-4">
+      <div>
+        <h2 class="text-xl sm:text-2xl font-bold tracking-tight">全程住宿资讯（5 处已核实）</h2>
+        <p class="text-xs sm:text-sm text-[var(--muted-foreground)]">已同步双邮箱真实订单地址、确认码/PIN、房东电话与退房提醒</p>
+      </div>
+      <div id="stays-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <!-- Rendered by JS -->
+      </div>
+    </section>
+
+    <!-- CHECKLISTS SECTION -->
+    <section id="checklists" class="scroll-mt-16 space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+        <div>
+          <h2 class="text-xl sm:text-2xl font-bold tracking-tight">待办、出发前与行李清单</h2>
+          <p class="text-xs sm:text-sm text-[var(--muted-foreground)]">自动本地保存勾选状态，点右上角「旅伴同步」可分享或合并进度</p>
+        </div>
+        <div class="flex items-center gap-3 min-w-[200px]">
+          <div class="flex-1 h-2.5 rounded-full bg-[var(--border)] overflow-hidden">
+            <div id="checklist-bar" class="h-full bg-teal-600 transition-all duration-300" style="width:0%"></div>
+          </div>
+          <span id="checklist-stats" class="text-xs font-mono font-semibold text-[var(--foreground)] whitespace-nowrap">0 / 0</span>
+        </div>
+      </div>
+
+      <!-- Checklist Category Filter -->
+      <div id="checklist-tabs" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+        <!-- Rendered by JS -->
+      </div>
+
+      <!-- Add Custom Item Row -->
+      <form id="add-item-form" class="flex flex-wrap sm:flex-nowrap gap-2">
+        <select id="new-item-cat" aria-label="选择清单分类"
+          class="px-3 py-2 rounded-xl border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] text-xs sm:text-sm">
+          <option value="todo">出发前必办</option>
+          <option value="docs">证件与预订</option>
+          <option value="car">车内与自驾小物</option>
+          <option value="cook">自煮餐厨小物</option>
+          <option value="clothes">衣物与鞋履</option>
+          <option value="care">洗护防晒药品</option>
+          <option value="tech">电子装备</option>
+        </select>
+        <input id="new-item-text" type="text" placeholder="添加自定义待办或行李项（如：带三脚架、买转换插头）..."
+          class="flex-1 min-w-[180px] px-3 py-2 rounded-xl border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] text-xs sm:text-sm placeholder:text-[var(--muted-foreground)]" />
+        <button type="submit"
+          class="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs sm:text-sm font-medium transition-colors cursor-pointer shrink-0">
+          + 添加
+        </button>
+      </form>
+
+      <!-- Checklist Cards -->
+      <div id="checklist-container" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <!-- Rendered by JS -->
+      </div>
+
+      <!-- Biosecurity Alert -->
+      <div class="rounded-xl border border-amber-500/40 bg-amber-500/10 p-4 text-xs sm:text-sm space-y-1">
+        <div class="font-semibold text-amber-800 dark:text-amber-300">⚠️ 新西兰入境生物安全红线（极重要）</div>
+        <p class="text-[var(--foreground)]/90 leading-relaxed">
+          <strong>严禁携带</strong>：新鲜蔬果、任何肉制品（含肉干/火腿/含肉方便面）、蜂蜜蜂产品、种子坚果、含伪麻黄碱感冒药（如康泰克/白加黑）。
+          <strong>必须申报</strong>：任何商业包装食品/茶叶/调料/药品，以及<strong>已彻底刷净无泥土的徒步鞋</strong>。拿不准一律勾 YES 申报，瞒报当场罚 <strong>NZD 400</strong>。
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <!-- Sync / Share Modal -->
+  <div id="sync-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 backdrop-blur-sm p-4" role="dialog" aria-modal="true" aria-labelledby="sync-title">
+    <div class="w-full max-w-lg rounded-2xl bg-[var(--card)] border border-[var(--border)] p-5 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h3 id="sync-title" class="text-base sm:text-lg font-bold">🔗 与旅伴同步查看与勾选进度</h3>
+        <button id="close-sync" type="button" class="w-8 h-8 rounded-lg hover:bg-[var(--accent)] flex items-center justify-center text-base cursor-pointer">✕</button>
+      </div>
+
+      <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">
+        本网页无需注册账号即可在旅伴间同步清单勾选与自定义项：可复制<strong>同步链接</strong>（托管网页时打开即同步），或在微信互发<strong>同步口令</strong>点击合并。
+      </p>
+
+      <div class="space-y-2">
+        <label class="text-xs font-semibold block">方式 1：复制当前进度同步码（发微信给旅伴）</label>
+        <div class="flex gap-2">
+          <input id="sync-export-code" type="text" readonly class="flex-1 px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--background)] text-xs font-mono text-[var(--foreground)]" />
+          <button id="btn-copy-code" type="button" class="px-3 py-2 rounded-lg bg-teal-600 hover:bg-teal-700 text-white text-xs font-medium cursor-pointer shrink-0">复制口令</button>
+        </div>
+        <button id="btn-copy-url" type="button" class="w-full py-2 rounded-lg border border-[var(--border)] hover:bg-[var(--accent)] text-xs font-medium cursor-pointer">
+          🔗 复制带进度的完整网页链接（URL Hash）
+        </button>
+      </div>
+
+      <div class="space-y-2 pt-2 border-t border-[var(--border)]">
+        <label for="sync-import-code" class="text-xs font-semibold block">方式 2：粘贴旅伴发来的同步码（合并双方打勾）</label>
+        <div class="flex gap-2">
+          <input id="sync-import-code" type="text" placeholder="粘贴旅伴的同步码或链接..." class="flex-1 px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--background)] text-xs font-mono text-[var(--foreground)]" />
+          <button id="btn-merge-code" type="button" class="px-3 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-medium cursor-pointer shrink-0">合并同步</button>
+        </div>
+      </div>
+
+      <div id="sync-feedback" class="text-xs text-teal-600 dark:text-teal-400 font-medium min-h-[16px]"></div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full bg-slate-900 text-white text-xs font-medium shadow-lg opacity-0 pointer-events-none transition-opacity duration-200"></div>
+
+  <script>
+    // ===== DATA =====
+    const TRANSPORT_STYLES = {
+      hsr:    { label: '🚄 高铁',       cls: 'bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border-indigo-500/25' },
+      taxi:   { label: '🚕 接驳/打车',   cls: 'bg-amber-500/15 text-amber-800 dark:text-amber-300 border-amber-500/25' },
+      flight: { label: '✈️ 国际航班',   cls: 'bg-sky-500/15 text-sky-700 dark:text-sky-300 border-sky-500/25' },
+      drive:  { label: '🚙 自驾 SUV',   cls: 'bg-teal-500/15 text-teal-700 dark:text-teal-300 border-teal-500/25' },
+      walk:   { label: '🥾 步行/徒步',   cls: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/25' },
+      bus:    { label: '🚌 观光大巴',   cls: 'bg-orange-500/15 text-orange-700 dark:text-orange-300 border-orange-500/25' },
+      cruise: { label: '⛴️ 峡湾游船',   cls: 'bg-cyan-500/15 text-cyan-700 dark:text-cyan-300 border-cyan-500/25' },
+      cable:  { label: '🚡 缆车/滑板',   cls: 'bg-rose-500/15 text-rose-700 dark:text-rose-300 border-rose-500/25' },
+      food:   { label: '🍽️ 餐饮/自煮',  cls: 'bg-yellow-500/15 text-yellow-800 dark:text-yellow-300 border-yellow-500/25' },
+      stay:   { label: '🏨 入住/退房',   cls: 'bg-slate-500/15 text-slate-700 dark:text-slate-300 border-slate-500/25' }
+    };
+
+    const ITINERARY = [
+      {
+        id: 'D0', date: '12/24', weekday: '周四', short: '香港出发',
+        title: '香港西九龙高铁 → 广州东站 → 广州白云机场 T2',
+        drive: '高铁约 1h40m + 机场转乘约 50m',
+        weather: '香港/广州 14–20°C · 轻便舒适穿搭上机',
+        mealTip: '建议在西九龙出发前吃饱晚餐，或在白云机场 T2 候机厅补餐；长途夜航备好颈枕与拖鞋。',
+        items: [
+          {
+            time: '18:00', title: '抵达香港西九龙站办理「一地两检」',
+            transport: 'walk', place: 'Hong Kong West Kowloon Station',
+            must: false,
+            desc: '携带香港特区护照、回乡证及打印好的 NZeTA/机票确认单，预留至少 45 分钟通关安检。'
+          },
+          {
+            time: '18:54', title: '乘坐高铁 G6550 前往广州东站（座位 04车 01A）',
+            transport: 'hsr', place: 'Guangzhou East Railway Station',
+            must: true,
+            desc: '18:54 准时发车，预计约 20:35 抵达广州东站。检查手机已完成 NZTD 新西兰电子入境申报。'
+          },
+          {
+            time: '20:45', title: '广州东站 → 广州白云国际机场 T2 航站楼',
+            transport: 'taxi', place: 'Guangzhou Baiyun International Airport Terminal 2',
+            must: false,
+            desc: '南航国际出发位于 T2！带大行李箱推荐直接打车/网约车（约 45–55 分钟）；或乘地铁 3 号线北延段直达机场北（T2，约 45 分钟）。'
+          },
+          {
+            time: '22:00', title: '白云机场 T2 南航 CZ617 值机托运 & 候机',
+            transport: 'flight', place: 'Guangzhou Baiyun International Airport Terminal 2',
+            must: true,
+            desc: '办理国际值机托运（每人免费 2 件×23kg），核对登机口，准备搭乘跨夜航班直飞基督城。'
+          }
+        ]
+      },
+      {
+        id: 'D1', date: '12/25', weekday: '周五', short: '抵达基督城',
+        title: '降落基督城 · 入住机场酒店 · 圣诞夜',
+        drive: '机场步行 5 分钟',
+        weather: '基督城 20–26°C / 夜 12°C · 晴暖干爽',
+        mealTip: '圣诞日全城几乎停业，晚餐固定在 Sudima 酒店餐厅（务必出发前邮件二次确认订位）。',
+        items: [
+          {
+            time: '16:10', title: 'CZ617 降落基督城国际机场 · 入关与生物检疫',
+            transport: 'flight', place: 'Christchurch International Airport',
+            must: true,
+            desc: '新西兰圣诞入境检疫严格，预留 60–75 分钟；带户外徒步鞋或商业包装食品/药品务必走申报通道。'
+          },
+          {
+            time: '17:30', title: '步行入住 Sudima Christchurch Airport',
+            transport: 'stay', place: 'Sudima Christchurch Airport, 550 Memorial Ave, Christchurch 8053',
+            must: false,
+            desc: 'Agoda 订单 1790****92（已含次日双人早餐）。电话 +64 3 358 3139。'
+          },
+          {
+            time: '18:30', title: '酒店圣诞夜晚餐 & 联系租车门店',
+            transport: 'food', place: 'Sudima Christchurch Airport',
+            must: false,
+            desc: '享用圣诞晚餐后早点休息倒时差；微信联系 yesawaychristchurch 提前提交证件资料并确认明早 2 号门接驳。'
+          }
+        ]
+      },
+      {
+        id: 'D2', date: '12/26', weekday: '周六', short: '提车·蒂马鲁',
+        title: '提森林人 SUV · 10:30 早午餐 · Boxing Day 购物 · 直奔蒂马鲁',
+        drive: '约 175 km · 纯车程 ~2h 15m（SH1 平原高速）',
+        weather: '基督城/蒂马鲁 21–27°C · 晴朗微风',
+        mealTip: '早：酒店已含（少吃留肚子）｜午：10:30 Westend Stories Cafe｜晚：Timaru 推荐 Saikou 铁板烧 / The Oxford。',
+        items: [
+          {
+            time: '09:15', title: '机场 2 号门接驳提车（YESAWAY 斯巴鲁森林人）',
+            transport: 'drive', place: '153 Orchard Road, Harewood, Christchurch 8051',
+            must: true,
+            desc: '订单 2028****（09:30 取车，全险已付，刷 Visa/Master 押金预授权）。装好手机支架、放好车载小垃圾袋和抽纸。'
+          },
+          {
+            time: '10:30', title: 'Westend Stories Cafe 早午餐（已确认订位）',
+            transport: 'food', place: 'Westend Stories Cafe, 93 Cambridge Terrace, Christchurch',
+            must: true,
+            desc: '市中心高分咖啡馆（2人已预约，03 421 5672）。从门店开过来约 20 分钟，提车后直接出发。'
+          },
+          {
+            time: '11:45', title: 'Boxing Day 一站式购物 + 超市首次补给',
+            transport: 'drive', place: 'Westfield Riccarton, Christchurch',
+            must: false,
+            desc: '免费停车，一站买齐 Farmers / Kathmandu / Rebel Sport；顺路超市买 5L 饮用水、本地防沙蝇喷雾 Goodbye Sandfly 及车上零食。'
+          },
+          {
+            time: '14:00', title: '沿 SH1 驾车南下 → 蒂马鲁入住',
+            transport: 'drive', place: '334 Stafford Street, Timaru 7910, New Zealand',
+            must: false,
+            desc: '入住 Timaru Bay Hill 民宿（Airbnb HMDS****K9，房东 Bernie +64 21 243 8228，15:00 后入住）。'
+          },
+          {
+            time: '17:30', title: 'Caroline Bay 海滨日落漫步 & 晚餐',
+            transport: 'walk', place: 'Caroline Bay, Timaru, New Zealand',
+            must: false,
+            desc: '盛夏 21:20 才日落！海滩散步后在镇中心吃 Saikou Teppanyaki 或 The Oxford。'
+          }
+        ]
+      },
+      {
+        id: 'D3', date: '12/27', weekday: '周日', short: '蒂卡波·库克山',
+        title: '网红肉派 → 蒂卡波湖 → 普卡基三文鱼 → 库克山徒步 → 皇后镇',
+        drive: '约 465 km · 纯车程 ~6h（全程零回头路）',
+        weather: '高原 16–22°C · 紫外线极强、山谷风大',
+        mealTip: '早：Fairlie Bakehouse 网红五花肉派｜午：普卡基冰川三文鱼刺身｜晚：Frankton 超市采购 3 天食材回民宿自煮牛排+青口！',
+        items: [
+          {
+            time: '07:30', title: '蒂马鲁出发 · 顺路打卡 Fairlie Bakehouse 肉派',
+            transport: 'drive', place: 'Fairlie Bakehouse, Fairlie, New Zealand',
+            must: true,
+            desc: 'SH8 必经全南岛最火手工派！必点 Pork Belly & Apple Sauce（脆皮五花肉派）和三文鱼派。'
+          },
+          {
+            time: '09:00', title: '蒂卡波湖 & 好牧羊人教堂',
+            transport: 'walk', place: 'Church of the Good Shepherd, Lake Tekapo',
+            must: true,
+            desc: '清晨光线最通透、蒂芙尼蓝冰川湖倒影绝美，且避开中午旅游团高峰。'
+          },
+          {
+            time: '10:20', title: '普卡基湖高山三文鱼刺身',
+            transport: 'food', place: 'Mt Cook Alpine Salmon Shop, Lake Pukaki',
+            must: true,
+            desc: '直面库克山雪峰吃冰川融水三文鱼刺身（约 NZD 20–30），补充徒步能量。'
+          },
+          {
+            time: '11:35', title: '库克山 Hooker Valley Track 往返徒步（10.6km）',
+            transport: 'walk', place: 'White Horse Hill Car Park, Mount Cook National Park',
+            must: true,
+            desc: '2026 新二号吊桥已全面重开，直达冰川湖！停车场 DOC 收费 NZD 2.50/半小时（仅刷卡）。备防风冲锋衣+防风绳遮阳帽。'
+          },
+          {
+            time: '16:30', title: '途经林迪斯山口（Lindis Pass）摄影停靠',
+            transport: 'drive', place: 'Lindis Pass Viewpoint, New Zealand',
+            must: false,
+            desc: '海拔 971m 金色草甸公路大片。盛夏 21:30 日落，下午开往皇后镇全程天亮放心开。'
+          },
+          {
+            time: '18:45', title: 'Frankton 超市 3 天食材采购 → 入住亚瑟小径度假屋',
+            transport: 'stay', place: '17 Arthurs Track, Arthurs Point, Queenstown 9371',
+            must: false,
+            desc: '顺路在 New World Wakatipu 买安格斯牛排、绿唇青口、三文鱼、蛋奶水果；入住 Airbnb HM3X****CA（房东 Linda +64 21 143 6328），开启自煮大餐！'
+          }
+        ]
+      },
+      {
+        id: 'D4', date: '12/28', weekday: '周一', short: '米尔福德峡湾',
+        title: '自驾蒂阿瑙 + RealNZ 米尔福德峡湾大巴游船一日游',
+        drive: '皇后镇 ↔ 蒂阿瑙 344 km（~4h 30m）',
+        weather: '峡湾 14–19°C · 多雨湿冷、甲板风大',
+        mealTip: '早：民宿自做鸡蛋吐司｜午：RealNZ 游船已含午餐｜晚：19:30 返回民宿 15 分钟自煮三文鱼意面/热汤面，轻松不折腾。',
+        items: [
+          {
+            time: '07:15', title: '民宿准时出发 → 自驾前往蒂阿瑙',
+            transport: 'drive', place: '85 Lakefront Drive, Te Anau, New Zealand',
+            must: false,
+            desc: '沿瓦卡蒂普湖 SH6 + SH94 行驶约 2 小时 15 分钟，务必 09:50 前抵达签到。'
+          },
+          {
+            time: '10:10', title: 'RealNZ 观光大巴出发（订单 #GNA***）',
+            transport: 'bus', place: 'RealNZ Visitor Centre Te Anau',
+            must: true,
+            desc: '预订 #3888****（10:10–16:55）。沿途停靠埃格林顿山谷、镜湖、猴溪，穿越荷马隧道。'
+          },
+          {
+            time: '12:45', title: '米尔福德峡湾经典游船（含午餐）',
+            transport: 'cruise', place: 'Milford Sound, Fiordland National Park',
+            must: true,
+            desc: '近距离看冰川瀑布、寻找海豹海豚！必带防水冲锋衣、防沙蝇喷雾及晕车/晕船药。'
+          },
+          {
+            time: '17:00', title: '返回蒂阿瑙取车 → 自驾回皇后镇民宿自煮晚餐',
+            transport: 'drive', place: '17 Arthurs Track, Arthurs Point, Queenstown 9371',
+            must: false,
+            desc: '比原行程早 1 小时结束！19:15 左右回到民宿，中途可在 Kingston 休息，回屋吃热乎自煮晚餐早睡。'
+          }
+        ]
+      },
+      {
+        id: 'D5', date: '12/29', weekday: '周二', short: '皇后镇玩乐',
+        title: '格林诺基“天堂之路” · Skyline 缆车滑板 · 实弹射击 · Fergburger',
+        drive: '约 95 km · 纯车程 ~1h 45m',
+        weather: '皇后镇 20–26°C · 湖畔与山顶风大',
+        mealTip: '早：民宿酸奶水果｜午：Flame 猪肋排或 Pedro\'s 慢烤羊肩｜晚：Fergburger（提前 30 分电话点单免排队）+ Patagonia 冰淇淋。',
+        items: [
+          {
+            time: '09:00', title: '自驾天堂之路 → 格林诺基（Glenorchy）',
+            transport: 'drive', place: 'Glenorchy Wharf, New Zealand',
+            must: true,
+            desc: '世界最美湖滨公路之一（约 50 分钟），打卡红房子、栈桥，《指环王》取景地；逛 Mrs Woolly\'s 小店喝咖啡。'
+          },
+          {
+            time: '12:15', title: '返回皇后镇市区午餐',
+            transport: 'food', place: 'Flame Bar & Grill, Queenstown',
+            must: false,
+            desc: '车停 Boundary St / Man St 停车场，推荐 Flame 湖景猪肋排或 Pedro\'s House of Lamb。'
+          },
+          {
+            time: '13:30', title: 'Skyline 缆车俯瞰全景 + Luge 滑板车',
+            transport: 'cable', place: 'Skyline Queenstown, Brecon Street',
+            must: true,
+            desc: '已确认订票，凭电子码直接上山！360° 俯瞰瓦卡蒂普湖与卓越山脉。'
+          },
+          {
+            time: '16:15', title: '实弹 / 飞碟射击体验',
+            transport: 'drive', place: 'BreakOne Clay Target Sports, Queenstown',
+            must: false,
+            desc: '⚠️ 出发前核对订单准确场地（BreakOne/TopGuns 或 Oxbow，不要导去 Shotover Jet 快艇），记得带护照原件。'
+          },
+          {
+            time: '18:00', title: 'Fergburger 网红汉堡 + Patagonia 湖畔冰淇淋',
+            transport: 'food', place: 'Fergburger, 42 Shotover Street, Queenstown',
+            must: true,
+            desc: '免排队秘诀：提前 30 分钟电话点单直接取餐！买完去湖边吹风吃汉堡+Gelato。'
+          }
+        ]
+      },
+      {
+        id: 'D6', date: '12/30', weekday: '周三', short: '樱桃·温泉·农场',
+        title: '克伦威尔摘樱桃 · 瓦纳卡 · 奥马拉马私汤/悬崖 · 大象岩 · 农场羊排观星',
+        drive: '约 375 km · 纯车程 ~4h 50m',
+        weather: '克伦威尔/瓦纳卡 24–30°C 晴热 · 农场夜 10°C 观星极佳',
+        mealTip: '早：民宿清库存｜午：瓦纳卡 Big Fig｜晚：强烈推荐提前 48h 邮件预约农场房东现做 Lumina 双人羊排晚餐（NZD 80）！',
+        items: [
+          {
+            time: '09:00', title: '10:00 前退房出发 → 走 SH6 卡瓦劳峡谷至克伦威尔',
+            transport: 'drive', place: 'Ripponvale Road, Cromwell, New Zealand',
+            must: true,
+            desc: '12 月底正值盛夏樱桃季！Ripponvale Rd 果园 PYO 自采（约 NZD 12–20/kg），用自备密封袋装车上吃；顺逛 Heritage Precinct 古镇。'
+          },
+          {
+            time: '12:00', title: '瓦纳卡“孤独的树” & 湖畔午餐',
+            transport: 'walk', place: 'That Wanaka Tree, Wanaka, New Zealand',
+            must: true,
+            desc: '盛夏翠绿湖中孤树打卡！午餐推荐 Big Fig（人气慢炖风味）或 Burrito Craft。'
+          },
+          {
+            time: '15:00', title: '替代企鹅升级体验：奥马拉马雪山私汤温泉 / 粘土悬崖',
+            transport: 'drive', place: 'Hot Tubs Omarama, New Zealand',
+            must: true,
+            desc: '【二选一或都去】① Hot Tubs Omarama 木桶私汤（需提前官网预订，带泳衣）极度解乏；② Clay Cliffs 粘土悬崖（NZD 5 现金投币，四驱 SUV 轻松进）。'
+          },
+          {
+            time: '17:15', title: '顺路打卡大象岩（Elephant Rocks）',
+            transport: 'walk', place: 'Elephant Rocks, Duntroon, New Zealand',
+            must: false,
+            desc: 'SH83 去农场途中，《纳尼亚传奇》取景地，免费巨石草原超好拍。'
+          },
+          {
+            time: '18:15', title: '入住 Five Forks 农场小屋 · 喂小动物 · 羊排晚餐 & 观星',
+            transport: 'stay', place: '21 Turnbulls Road, Five Forks, Oamaru 9491',
+            must: true,
+            desc: 'Little Red School House（Booking 5798****87，PIN 见确认邮件，Nic +64 27 295 4930）。放弃重复且夜路折腾的企鹅，享双人 Lumina 羊排晚餐 + 望远镜看南半球银河！'
+          }
+        ]
+      },
+      {
+        id: 'D7', date: '12/31', weekday: '周四', short: '古董街·跨年烟火',
+        title: '农场早餐 · 奥马鲁维多利亚古董街 · 基督城扫货 · 北哈格利公园跨年烟火',
+        drive: '约 270 km · 纯车程 ~4h',
+        weather: '基督城白天 22–26°C · 午夜跨年草坪 11–13°C',
+        mealTip: '早：农场已含欧陆早餐｜午：奥马鲁 Harbour St Bakery 或 Ashburton｜晚：Riverside Market 或公寓自煮跨年大餐。',
+        items: [
+          {
+            time: '09:30', title: '奥马鲁维多利亚古董街 & Steampunk HQ',
+            transport: 'walk', place: 'Steampunk HQ, 1 Humber Street, Oamaru',
+            must: true,
+            desc: '09:30 先拍 19 世纪白石建筑，10:00 开门后进 Steampunk HQ、古董店与 Whitestone Cheese 芝士坊。'
+          },
+          {
+            time: '11:15', title: '驾车北上返回基督城（SH1）',
+            transport: 'drive', place: '118 Salisbury Street, Christchurch Central City',
+            must: false,
+            desc: '约 3.5 小时，途中在 Ashburton 简单歇脚喝咖啡。'
+          },
+          {
+            time: '15:00', title: '入住基督城跨年公寓 → 立刻抓紧最后扫货',
+            transport: 'stay', place: 'City Escape 1BR Apartment, 118 Salisbury Street, Christchurch',
+            must: false,
+            desc: 'Booking 6446****04（PIN 见确认邮件，15:00 起入住）。⚠️ 跨年夜 CBD 店铺多在 17:00–17:30 关门，放完行李马上去 Colombo St / Riverside Market 补货。'
+          },
+          {
+            time: '17:30', title: '公寓洗衣烘干 + 整理行李 + 跨年晚餐',
+            transport: 'food', place: 'Riverside Market, Christchurch',
+            must: false,
+            desc: '利用公寓洗烘机洗净衣物，控制每件托运箱 ≤23kg；吃 Riverside Market 或公寓自煮跨年大餐。'
+          },
+          {
+            time: '21:00', title: '基督城官方跨年派对 NYE26 & 午夜烟火秀',
+            transport: 'walk', place: 'North Hagley Park, Christchurch',
+            must: true,
+            desc: '免费入场（20:00 乐队演出，00:00 烟火；禁烟禁酒）。步行 15–20 分钟往返切勿开车！带羽绒服/冲锋衣 + 充电宝 + 便携野餐垫。'
+          }
+        ]
+      },
+      {
+        id: 'D8', date: '01/01', weekday: '周五', short: '植物园·返程',
+        title: '10:00 退房 · 基督城植物园 & 泛舟 · 南极中心 · 19:30 还车 · 22:30 返穗',
+        drive: '约 25 km · 市区及机场周边',
+        weather: '基督城 21–26°C · 晴朗舒适',
+        mealTip: '早：公寓简单自做｜午：Riverside Market｜晚：机场旁 Spitfire Square 吃饱再还车登机。',
+        items: [
+          {
+            time: '09:45', title: '必须 10:00 前退房 · 行李全部装入森林人后备箱',
+            transport: 'stay', place: '118 Salisbury Street, Christchurch Central City',
+            must: false,
+            desc: '⚠️ Booking 订单规定 07:00–10:00 退房！全天有车到 19:30，行李放车上极省心。'
+          },
+          {
+            time: '10:00', title: '基督城植物园漫步 & 雅芳河泛舟',
+            transport: 'walk', place: 'Christchurch Botanic Gardens',
+            must: true,
+            desc: '盛夏玫瑰园与草坪极美，雅芳河泛舟正值旺季（元旦开放时间提前确认）。'
+          },
+          {
+            time: '14:00', title: '国际南极中心（机场旁 5 分钟）& Spitfire Square 晚餐',
+            transport: 'drive', place: 'International Antarctic Centre, Christchurch',
+            must: false,
+            desc: '体验极地风暴舱与室内小蓝企鹅，随后在旁边 Spitfire Square 吃登机前晚餐及超市补货。'
+          },
+          {
+            time: '18:45', title: '加满油 → 19:30 前 YESAWAY 还车（接驳 5 分钟至航站楼）',
+            transport: 'drive', place: '153 Orchard Road, Harewood, Christchurch 8051',
+            must: true,
+            desc: '在机场旁油站加满油留小票，还车签单后乘免费接驳车直达出发大厅。'
+          },
+          {
+            time: '22:30', title: '搭乘南航 CZ618 返程广州白云机场（次日 05:10 抵穗）',
+            transport: 'flight', place: 'Christchurch International Airport',
+            must: true,
+            desc: '19:30 开柜值机（PNR MH0***，票号 78422****0078 / 079，每人 2 件免费托运）。祝旅途圆满！'
+          }
+        ]
+      }
+    ];
+
+    const STAYS = [
+      {
+        nights: 'D1 · 12/25–12/26（1晚）',
+        name: 'Sudima Christchurch Airport',
+        platform: 'Agoda · 1790****92',
+        address: '550 Memorial Ave, Christchurch 8053, New Zealand',
+        checkin: '14:00 后', checkout: '11:00 前',
+        phone: '+64 3 358 3139',
+        tags: ['🥐 含双人早餐', '🚶 机场步行5分'],
+        status: '✅ 已付 HKD 1,399.90（不可退）',
+        note: '酒店停车自 2026/8 起收 NZD 10/晚（D2 早上提车不受影响）。圣诞晚餐请提前邮件二次确认。'
+      },
+      {
+        nights: 'D2 · 12/26–12/27（1晚）',
+        name: 'Timaru Bay Hill 民宿（Bernie）',
+        platform: 'Airbnb · HMDS****K9',
+        address: '334 Stafford Street, Timaru 7910, New Zealand',
+        checkin: '15:00 后', checkout: '11:00 前',
+        phone: '+64 21 243 8228',
+        tags: ['🅿️ 免费停车', '🌊 近海湾'],
+        status: '✅ 已付 HKD 760.18（12/21 前可免退）',
+        note: '独立房间（无厨房），房东 Bernie 很热心，适合轻装过渡一晚。'
+      },
+      {
+        nights: 'D3–D5 · 12/27–12/30（连住 3 晚）',
+        name: '亚瑟小径度假屋（Arthur\'s Track Cottage）',
+        platform: 'Airbnb · HM3X****CA',
+        address: '17 Arthurs Track, Arthurs Point, Queenstown 9371, New Zealand',
+        checkin: '15:00 后', checkout: '⚠️ 10:00 前',
+        phone: '+64 21 143 6328',
+        tags: ['🍳 完整厨房（主力自煮）', '🅿️ 免费停车'],
+        status: '⏳ 12/14 自动扣款 HKD 7,984.07（12/22 前免退）',
+        note: '房东 Linda。距皇后镇市区 10 分钟车程，D3 晚顺路在 Frankton 超市采购 3 天牛排/青口/三文鱼食材！'
+      },
+      {
+        nights: 'D6 · 12/30–12/31（1晚）',
+        name: 'Little Red School House（Five Forks 农场）',
+        platform: 'Booking · 5798****87（PIN 见确认邮件）',
+        address: '21 Turnbulls Road, Five Forks, Oamaru 9491, New Zealand',
+        checkin: '14:00 后', checkout: '11:00 前',
+        phone: '+64 27 295 4930',
+        tags: ['🥐 含欧陆早餐', '🐑 农场观星'],
+        status: '⏳ 待扣款 NZD 261（12/22 前免退）',
+        note: '位于奥马鲁内陆 30 分钟车程的真实牛羊农场。强烈推荐提前 48h 邮件预约房东双人 Lumina 羊排晚餐（NZD 80）+ 望远镜（NZD 25）。'
+      },
+      {
+        nights: 'D7 · 12/31–01/01（1晚）',
+        name: 'City Escape 1BR Apartment with Free Carpark',
+        platform: 'Booking · 6446****04（PIN 见确认邮件）',
+        address: '118 Salisbury Street G11a, Christchurch 8013, New Zealand',
+        checkin: '15:00–23:30', checkout: '⚠️ 07:00–10:00',
+        phone: '+64 27 435 9859',
+        tags: ['🍳 完整厨房', '🧺 洗烘机', '🎆 步行看烟火'],
+        status: '✅ 已付 NZD 391.49（⚠️ 需在 App 选押金）',
+        note: '必须 1 月 1 日上午 10:00 前退房！入住前请在 Booking.com App 完成 Damage Waiver / Damage Bond 选项。'
+      }
+    ];
+
+    const CHECKLIST_CATS = [
+      { id: 'all',     label: '全部' },
+      { id: 'todo',    label: '📌 出发前必办' },
+      { id: 'docs',    label: '🛂 证件与预订' },
+      { id: 'car',     label: '🚙 车内与自驾小物' },
+      { id: 'cook',    label: '🍳 自煮餐厨' },
+      { id: 'clothes', label: '🧥 衣物与鞋履' },
+      { id: 'care',    label: '🧴 洗护防晒药品' },
+      { id: 'tech',    label: '📱 电子与App' }
+    ];
+
+    const DEFAULT_ITEMS = [
+      // todo
+      { id: 't1', cat: 'todo', text: '微信加 yesawaychristchurch，提前提交驾照与护照资料加速 12/26 提车' },
+      { id: 't2', cat: 'todo', text: '登录 Booking.com App 处理基督城公寓的 Damage Waiver / Bond 押金选项' },
+      { id: 't3', cat: 'todo', text: '提前 48h 发邮件给 Five Forks 农场（goldengully2015@gmail.com）预约羊排晚餐与望远镜' },
+      { id: 't4', cat: 'todo', text: '预订 12/30 下午 Hot Tubs Omarama 雪山木桶温泉（如确定前往）' },
+      { id: 't5', cat: 'todo', text: '二次确认 D1 Sudima 圣诞晚餐订位 & D5 射击场准确地址' },
+      { id: 't6', cat: 'todo', text: '12/14 留意皇后镇 Airbnb 自动扣款（HKD 7,984.07）信用卡额度' },
+      { id: 't7', cat: 'todo', text: '起飞前 24 小时内通过官方 NZTD App 完成新西兰电子入境申报' },
+      { id: 't8', cat: 'todo', text: '出发前 3 天用 MetService 复查南岛逐日天气与库克山风力警报' },
+      // docs
+      { id: 'd1', cat: 'docs', text: '香港特区护照原件（有效期 > 6 个月）+ 回乡证（12/24 过关搭高铁）' },
+      { id: 'd2', cat: 'docs', text: 'NZeTA 批准信离线备份（E1185**** / E1186****）' },
+      { id: 'd3', cat: 'docs', text: '驾照原件 + 有效英文翻译件 / 国际驾照 IDP（所有驾驶员）' },
+      { id: 'd4', cat: 'docs', text: '主驾驶员名下 Visa / Mastercard 实体芯片信用卡（押金/加油/库克山停车）' },
+      { id: 'd5', cat: 'docs', text: '离线保存：高铁 G6550（04车01A）、南航 MH0***、租车、5 处住宿及 RealNZ 确认单' },
+      { id: 'd6', cat: 'docs', text: '旅行保险单 + 纽币备用现金 NZD 150–200（Clay Cliffs 投币/小镇备用）' },
+      // car
+      { id: 'c1', cat: 'car', text: '车载手机支架（出风口夹式/吸盘式）+ 点烟器双口车充 + 长数据线' },
+      { id: 'c2', cat: 'car', text: '小卷手撕垃圾袋 / 车载垃圾袋（2 卷，装纸巾、果皮、樱桃核）' },
+      { id: 'c3', cat: 'car', text: '便携抽纸（2–3 包）+ 随身小包纸巾（6–8 包）+ 湿巾/酒精湿巾（2 包）' },
+      { id: 'c4', cat: 'car', text: '可折叠环保购物袋（2–3 个，新西兰超市不提供免费塑料袋）' },
+      { id: 'c5', cat: 'car', text: '食品密封袋 Ziploc（10 个，装自采樱桃、徒步零食、分装食材）' },
+      { id: 'c6', cat: 'car', text: '轻便折叠野餐垫（北哈格利公园跨年看烟火坐草坪 + 湖边野餐）' },
+      { id: 'c7', cat: 'car', text: '折叠晴雨伞 + 轻便一次性雨衣（2 件，米尔福德峡湾游船防溅水）' },
+      { id: 'c8', cat: 'car', text: '保温杯 / 运动水壶（每人 1 个，库克山徒步装水）+ 折叠保温袋（可选）' },
+      // cook
+      { id: 'k1', cat: 'cook', text: '便携折叠筷子 / 勺子（2 套，民宿多只有刀叉，吃面和三文鱼更顺手）' },
+      { id: 'k2', cat: 'cook', text: '小包密封植物调味料（椒盐/黑胡椒/辣椒面，严禁含肉蛋蜂蜜，入境必申报）' },
+      { id: 'k3', cat: 'cook', text: 'D3 晚 Frankton 超市采购：牛排、绿唇青口、三文鱼、蛋奶、吐司、意面/辛拉面、沙拉' },
+      // clothes
+      { id: 'cl1', cat: 'clothes', text: '防风防水带帽冲锋衣（每人 1 件 — 库克山强风 + 峡湾防雨必备）' },
+      { id: 'cl2', cat: 'clothes', text: '轻薄可压缩羽绒服（每人 1 件 — 跨年午夜、农场观星、高海拔降温）' },
+      { id: 'cl3', cat: 'clothes', text: '抓绒衣 / 薄卫衣（每人 1–2 件）+ 速干短袖/防晒长袖（4–5 件）' },
+      { id: 'cl4', cat: 'clothes', text: '徒步长裤/牛仔裤（2 条）+ 夏装裙子/短裤（1–2 套）+ 内衣袜子（5–6 套）' },
+      { id: 'cl5', cat: 'clothes', text: '防滑徒步鞋/抓地运动鞋（出发前务必彻底刷净鞋底无泥土！）+ 拖鞋' },
+      { id: 'cl6', cat: 'clothes', text: '带防风绳遮阳帽 + 偏光太阳镜（自驾防强光）+ 泳衣（泡 Omarama 温泉用）' },
+      // care
+      { id: 'ca1', cat: 'care', text: '牙刷 + 牙膏（新西兰绝大多数酒店/民宿不提供一次性洗漱用品）' },
+      { id: 'ca2', cat: 'care', text: 'SPF50+ 高倍防晒霜 + 防晒润唇膏 + 晒后修复 + 高保湿霜/护手霜（南岛极干）' },
+      { id: 'ca3', cat: 'care', text: '防沙蝇喷雾（建议 D2 落地超市买本地 Goodbye Sandfly）+ 强效止痒膏' },
+      { id: 'ca4', cat: 'care', text: '晕车/晕船药（D4 峡湾必备）、肠胃药、布洛芬、创可贴、碘伏棉签、眼药水（禁带含伪麻黄碱感冒药）' },
+      // tech
+      { id: 'te1', cat: 'tech', text: '澳标/新标 I 型三脚转换插头 + 多孔小插排 + 充电宝（随身登机）' },
+      { id: 'te2', cat: 'tech', text: 'Google Maps 提前下载新西兰南岛离线地图 + 本地 eSIM/电话卡（Spark/One NZ）' },
+      { id: 'te3', cat: 'tech', text: '提前装好 App：NZTD、MetService、Gaspy、CamperMate、DOC Plan My Walk' }
+    ];
+
+    // ===== STATE & STORAGE =====
+    const STORAGE_KEY = 'nz_trip_2026_state_v1';
+    const MOTION_KEY  = 'nz_trip_2026_reduce_motion';
+
+    let state = {
+      checked: {},
+      custom: [],
+      activeDay: 'D0',
+      activeCat: 'all'
+    };
+
+    function loadState() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+        if (saved && typeof saved === 'object') {
+          state.checked = saved.checked || {};
+          state.custom  = Array.isArray(saved.custom) ? saved.custom : [];
+        }
+      } catch (e) {}
+
+      // Check URL hash for shared friend sync state (#sync=...)
+      if (location.hash && location.hash.startsWith('#sync=')) {
+        const raw = location.hash.slice(6);
+        if (mergeSyncCode(raw, true)) {
+          showToast('已自动合并链接中的旅伴勾选进度！');
+          history.replaceState(null, '', location.pathname + location.search);
+        }
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          checked: state.checked,
+          custom: state.custom
+        }));
+      } catch (e) {}
+    }
+
+    function encodeSyncCode() {
+      const checkedIds = Object.keys(state.checked).filter(k => state.checked[k]);
+      const payload = { c: checkedIds, u: state.custom };
+      const json = JSON.stringify(payload);
+      return btoa(unescape(encodeURIComponent(json)))
+        .replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    }
+
+    function mergeSyncCode(input, silent) {
+      try {
+        let code = (input || '').trim();
+        if (code.includes('#sync=')) code = code.split('#sync=')[1];
+        code = code.replace(/-/g, '+').replace(/_/g, '/');
+        while (code.length % 4) code += '=';
+        const json = decodeURIComponent(escape(atob(code)));
+        const data = JSON.parse(json);
+        if (!data || (!Array.isArray(data.c) && !Array.isArray(data.u))) return false;
+        (data.c || []).forEach(id => { state.checked[id] = true; });
+        const existingIds = new Set(state.custom.map(x => x.id));
+        (data.u || []).forEach(item => {
+          if (item && item.id && item.text && !existingIds.has(item.id)) {
+            state.custom.push(item);
+            existingIds.add(item.id);
+          }
+        });
+        saveState();
+        renderChecklists();
+        if (!silent) showToast('同步成功！已合并旅伴的勾选与自定义项');
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    // ===== HELPERS =====
+    function mapsUrl(query) {
+      return 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(query);
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.remove('opacity-0');
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => t.classList.add('opacity-0'), 2400);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    // ===== COUNTDOWN =====
+    function updateCountdown() {
+      // Target: 2026-12-24 18:54:00+08:00 (HK West Kowloon G6550 departure)
+      const target = new Date('2026-12-24T18:54:00+08:00').getTime();
+      const now = Date.now();
+      const diff = target - now;
+      const lbl = document.getElementById('countdown-label');
+      if (diff <= 0) {
+        lbl.textContent = '🎉 旅程已经出发！祝南岛自驾愉快';
+        document.getElementById('cd-days').textContent = '00';
+        document.getElementById('cd-hours').textContent = '00';
+        document.getElementById('cd-mins').textContent = '00';
+        document.getElementById('cd-secs').textContent = '00';
+        return;
+      }
+      const d = Math.floor(diff / 86400000);
+      const h = Math.floor((diff % 86400000) / 3600000);
+      const m = Math.floor((diff % 3600000) / 60000);
+      const s = Math.floor((diff % 60000) / 1000);
+      document.getElementById('cd-days').textContent = String(d).padStart(2, '0');
+      document.getElementById('cd-hours').textContent = String(h).padStart(2, '0');
+      document.getElementById('cd-mins').textContent = String(m).padStart(2, '0');
+      document.getElementById('cd-secs').textContent = String(s).padStart(2, '0');
+    }
+
+    // ===== RENDER DATE TABS & TIMELINE =====
+    function renderDateTabs() {
+      const container = document.getElementById('date-tabs');
+      container.innerHTML = ITINERARY.map(day => {
+        const active = day.id === state.activeDay;
+        return `
+          <button type="button" role="tab" aria-selected="${active}" data-day="${day.id}"
+            class="day-tab shrink-0 px-3.5 py-2 rounded-xl border text-left transition-colors cursor-pointer ${
+              active
+                ? 'bg-teal-600 text-white border-teal-600 shadow-sm tab-active-bounce'
+                : 'bg-[var(--card)] text-[var(--foreground)] border-[var(--border)] hover:bg-[var(--accent)]'
+            }">
+            <div class="flex items-center gap-1.5">
+              <span class="text-xs font-bold">${day.id}</span>
+              <span class="text-xs ${active ? 'text-teal-100' : 'text-[var(--muted-foreground)]'}">${day.date} ${day.weekday}</span>
+            </div>
+            <div class="text-xs font-medium mt-0.5 whitespace-nowrap">${day.short}</div>
+          </button>
+        `;
+      }).join('');
+
+      container.querySelectorAll('.day-tab').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.activeDay = btn.dataset.day;
+          renderDateTabs();
+          renderDayPanel(true);
+        });
+      });
+    }
+
+    function renderDayPanel(animate) {
+      const day = ITINERARY.find(d => d.id === state.activeDay) || ITINERARY[0];
+      const panel = document.getElementById('day-panel');
+
+      if (animate) {
+        panel.classList.remove('panel-bounce');
+        void panel.offsetWidth; // trigger reflow for bounce
+        panel.classList.add('panel-bounce');
+      }
+
+      const itemsHtml = day.items.map((item, idx) => {
+        const tr = TRANSPORT_STYLES[item.transport] || TRANSPORT_STYLES.drive;
+        const delay = idx * 45;
+        return `
+          <div class="relative pl-7 sm:pl-9 pb-6 last:pb-1 timeline-item-pop" style="animation-delay:${delay}ms">
+            <!-- Vertical Line -->
+            ${idx < day.items.length - 1 ? '<span class="absolute left-[11px] sm:left-[13px] top-6 bottom-0 w-0.5 bg-[var(--border)]"></span>' : ''}
+            <!-- Dot -->
+            <span class="absolute left-1.5 sm:left-2 top-1.5 w-3.5 h-3.5 rounded-full border-2 ${item.must ? 'bg-amber-500 border-amber-200 dark:border-amber-900' : 'bg-teal-600 border-teal-200 dark:border-teal-900'}"></span>
+
+            <div class="rounded-xl border border-[var(--border)] bg-[var(--background)]/60 p-3.5 sm:p-4 space-y-2 hover:border-teal-500/50 transition-colors">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="font-mono text-xs sm:text-sm font-bold text-teal-700 dark:text-teal-300">${item.time}</span>
+                <span class="inline-flex items-center px-2 py-0.5 rounded-md border text-xs font-medium ${tr.cls}">${tr.label}</span>
+                ${item.must ? '<span class="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300 text-xs font-semibold">⭐ 必去</span>' : ''}
+              </div>
+
+              <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-2">
+                <h3 class="text-sm sm:text-base font-semibold leading-snug">${escapeHtml(item.title)}</h3>
+                <a href="${mapsUrl(item.place)}" target="_blank" rel="noopener noreferrer"
+                  class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-teal-600/10 hover:bg-teal-600/20 text-teal-700 dark:text-teal-300 text-xs font-medium shrink-0 self-start transition-colors">
+                  <span>📍</span><span>Google Maps</span><span aria-hidden="true">↗</span>
+                </a>
+              </div>
+
+              <p class="text-xs sm:text-sm text-[var(--muted-foreground)] leading-relaxed">${escapeHtml(item.desc)}</p>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      panel.innerHTML = `
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-[var(--border)]">
+          <div class="space-y-1">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="px-2.5 py-0.5 rounded-md bg-teal-600 text-white text-xs font-bold">${day.id} · ${day.date}（${day.weekday}）</span>
+              <span class="text-xs text-[var(--muted-foreground)]">${escapeHtml(day.drive)}</span>
+            </div>
+            <h3 class="text-base sm:text-xl font-bold tracking-tight">${escapeHtml(day.title)}</h3>
+          </div>
+          <div class="text-xs px-3 py-1.5 rounded-lg bg-[var(--background)] border border-[var(--border)] text-[var(--muted-foreground)] shrink-0">
+            🌤️ ${escapeHtml(day.weather)}
+          </div>
+        </div>
+
+        <div class="rounded-xl bg-teal-600/10 border border-teal-600/20 px-3.5 py-2.5 text-xs sm:text-sm text-[var(--foreground)]">
+          <strong class="text-teal-700 dark:text-teal-300">🍽️ 当日餐饮与自煮建议：</strong>${escapeHtml(day.mealTip)}
+        </div>
+
+        <div class="pt-1">
+          ${itemsHtml}
+        </div>
+      `;
+    }
+
+    // ===== RENDER ACCOMMODATIONS =====
+    function renderStays() {
+      const grid = document.getElementById('stays-grid');
+      grid.innerHTML = STAYS.map((s, idx) => `
+        <article class="rounded-2xl bg-[var(--card)] border border-[var(--border)] p-4 sm:p-5 flex flex-col justify-between gap-3">
+          <div class="space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-xs font-semibold text-teal-700 dark:text-teal-300">${escapeHtml(s.nights)}</span>
+              <span class="text-xs font-mono text-[var(--muted-foreground)]">${escapeHtml(s.platform)}</span>
+            </div>
+
+            <h3 class="text-base font-bold leading-snug">${escapeHtml(s.name)}</h3>
+
+            <div class="flex flex-wrap gap-1.5">
+              ${s.tags.map(t => `<span class="text-xs px-2 py-0.5 rounded-md bg-[var(--background)] border border-[var(--border)]">${escapeHtml(t)}</span>`).join('')}
+            </div>
+
+            <div class="text-xs text-[var(--muted-foreground)] space-y-1 pt-1">
+              <div><strong class="text-[var(--foreground)]">入住 / 退房：</strong>${escapeHtml(s.checkin)} / ${escapeHtml(s.checkout)}</div>
+              <div><strong class="text-[var(--foreground)]">地址：</strong>${escapeHtml(s.address)}</div>
+              <div><strong class="text-[var(--foreground)]">电话：</strong><a href="tel:${s.phone.replace(/\s+/g,'')}" class="text-teal-600 dark:text-teal-400 underline">${escapeHtml(s.phone)}</a></div>
+              <div><strong class="text-[var(--foreground)]">付款：</strong>${escapeHtml(s.status)}</div>
+            </div>
+
+            <p class="text-xs text-[var(--muted-foreground)] leading-relaxed pt-1 border-t border-[var(--border)]">${escapeHtml(s.note)}</p>
+          </div>
+
+          <div class="flex items-center gap-2 pt-1">
+            <a href="${mapsUrl(s.address)}" target="_blank" rel="noopener noreferrer"
+              class="flex-1 inline-flex items-center justify-center gap-1 py-2 px-3 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-medium transition-colors">
+              📍 Google Maps 导航 ↗
+            </a>
+            <button type="button" data-copy="${escapeHtml(s.address)}"
+              class="btn-copy-addr py-2 px-3 rounded-xl border border-[var(--border)] hover:bg-[var(--accent)] text-xs font-medium cursor-pointer transition-colors">
+              复制地址
+            </button>
+          </div>
+        </article>
+      `).join('');
+
+      grid.querySelectorAll('.btn-copy-addr').forEach(btn => {
+        btn.addEventListener('click', () => {
+          navigator.clipboard?.writeText(btn.dataset.copy).then(() => {
+            showToast('已复制地址到剪贴板');
+          }).catch(() => showToast('请手动长按复制地址'));
+        });
+      });
+    }
+
+    // ===== RENDER CHECKLISTS =====
+    function allItems() {
+      return [...DEFAULT_ITEMS, ...state.custom];
+    }
+
+    function renderChecklistTabs() {
+      const tabs = document.getElementById('checklist-tabs');
+      tabs.innerHTML = CHECKLIST_CATS.map(c => {
+        const active = c.id === state.activeCat;
+        return `
+          <button type="button" data-cat="${c.id}"
+            class="cat-tab shrink-0 px-3 py-1.5 rounded-lg border text-xs font-medium cursor-pointer transition-colors ${
+              active
+                ? 'bg-teal-600 text-white border-teal-600'
+                : 'bg-[var(--card)] text-[var(--foreground)] border-[var(--border)] hover:bg-[var(--accent)]'
+            }">${c.label}</button>
+        `;
+      }).join('');
+
+      tabs.querySelectorAll('.cat-tab').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.activeCat = btn.dataset.cat;
+          renderChecklistTabs();
+          renderChecklists();
+        });
+      });
+    }
+
+    function renderChecklists() {
+      const items = allItems();
+      const total = items.length;
+      const done = items.filter(i => state.checked[i.id]).length;
+      const pct = total ? Math.round((done / total) * 100) : 0;
+      document.getElementById('checklist-bar').style.width = pct + '%';
+      document.getElementById('checklist-stats').textContent = `${done} / ${total} (${pct}%)`;
+
+      const catsToShow = state.activeCat === 'all'
+        ? CHECKLIST_CATS.filter(c => c.id !== 'all')
+        : CHECKLIST_CATS.filter(c => c.id === state.activeCat);
+
+      const container = document.getElementById('checklist-container');
+      container.innerHTML = catsToShow.map(cat => {
+        const catItems = items.filter(i => i.cat === cat.id);
+        const catDone = catItems.filter(i => state.checked[i.id]).length;
+        return `
+          <div class="rounded-2xl bg-[var(--card)] border border-[var(--border)] p-4 space-y-3">
+            <div class="flex items-center justify-between pb-2 border-b border-[var(--border)]">
+              <h3 class="text-sm font-bold">${cat.label}</h3>
+              <span class="text-xs font-mono text-[var(--muted-foreground)]">${catDone}/${catItems.length}</span>
+            </div>
+            <ul class="space-y-2">
+              ${catItems.map(item => {
+                const isChecked = !!state.checked[item.id];
+                const isCustom = item.id.startsWith('u_');
+                return `
+                  <li class="flex items-start gap-2 group">
+                    <input type="checkbox" id="chk_${item.id}" data-id="${item.id}" class="nz-check sr-only" ${isChecked ? 'checked' : ''} />
+                    <label for="chk_${item.id}" class="flex items-start gap-2.5 flex-1 cursor-pointer select-none text-xs sm:text-sm leading-relaxed">
+                      <span class="check-box mt-0.5 w-4 h-4 rounded border border-[var(--border)] bg-[var(--background)] flex items-center justify-center shrink-0 transition-colors text-white text-xs">
+                        ${isChecked ? '✓' : ''}
+                      </span>
+                      <span class="check-text text-[var(--foreground)]">${escapeHtml(item.text)}</span>
+                    </label>
+                    ${isCustom ? `<button type="button" data-del="${item.id}" title="删除自定义项" class="btn-del-custom text-xs text-[var(--muted-foreground)] hover:text-red-500 px-1 cursor-pointer">✕</button>` : ''}
+                  </li>
+                `;
+              }).join('')}
+            </ul>
+          </div>
+        `;
+      }).join('');
+
+      container.querySelectorAll('.nz-check').forEach(chk => {
+        chk.addEventListener('change', () => {
+          state.checked[chk.dataset.id] = chk.checked;
+          saveState();
+          renderChecklists();
+        });
+      });
+
+      container.querySelectorAll('.btn-del-custom').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.dataset.del;
+          state.custom = state.custom.filter(x => x.id !== id);
+          delete state.checked[id];
+          saveState();
+          renderChecklists();
+        });
+      });
+    }
+
+    // ===== REDUCE MOTION TOGGLE =====
+    function applyMotionSetting(reduce) {
+      document.documentElement.classList.toggle('reduce-motion', reduce);
+      const btn = document.getElementById('btn-motion');
+      btn.setAttribute('aria-pressed', String(reduce));
+      document.getElementById('motion-icon').textContent = reduce ? '⏸️' : '✨';
+      document.getElementById('motion-label').textContent = reduce ? '已减少动态' : '动态: 开';
+    }
+
+    function initMotion() {
+      const stored = localStorage.getItem(MOTION_KEY);
+      const osPref = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      let reduce = stored !== null ? stored === '1' : osPref;
+      applyMotionSetting(reduce);
+
+      document.getElementById('btn-motion').addEventListener('click', () => {
+        reduce = !reduce;
+        localStorage.setItem(MOTION_KEY, reduce ? '1' : '0');
+        applyMotionSetting(reduce);
+        showToast(reduce ? '已开启减少动态效果模式' : '已恢复灵动动画效果');
+      });
+    }
+
+    // ===== SYNC MODAL =====
+    function initSyncModal() {
+      const modal = document.getElementById('sync-modal');
+      const exportInput = document.getElementById('sync-export-code');
+      const importInput = document.getElementById('sync-import-code');
+      const feedback = document.getElementById('sync-feedback');
+
+      function openModal() {
+        exportInput.value = encodeSyncCode();
+        importInput.value = '';
+        feedback.textContent = '';
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+      function closeModal() {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+
+      document.getElementById('btn-sync').addEventListener('click', openModal);
+      document.getElementById('close-sync').addEventListener('click', closeModal);
+      modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
+
+      document.getElementById('btn-copy-code').addEventListener('click', () => {
+        const code = encodeSyncCode();
+        exportInput.value = code;
+        navigator.clipboard?.writeText(code).then(() => {
+          feedback.textContent = '✅ 已复制同步口令！直接粘贴发给微信里的旅伴即可。';
+        }).catch(() => {
+          exportInput.select();
+          feedback.textContent = '已选中同步口令，请按 Ctrl+C / 长按复制。';
+        });
+      });
+
+      document.getElementById('btn-copy-url').addEventListener('click', () => {
+        const url = location.href.split('#')[0] + '#sync=' + encodeSyncCode();
+        navigator.clipboard?.writeText(url).then(() => {
+          feedback.textContent = '✅ 已复制带勾选进度的同步链接！';
+        }).catch(() => {
+          exportInput.value = url;
+          exportInput.select();
+          feedback.textContent = '已填入链接，请手动复制。';
+        });
+      });
+
+      document.getElementById('btn-merge-code').addEventListener('click', () => {
+        if (mergeSyncCode(importInput.value, false)) {
+          exportInput.value = encodeSyncCode();
+          feedback.textContent = '✅ 已成功合并旅伴的勾选与自定义项！';
+          importInput.value = '';
+        } else {
+          feedback.textContent = '❌ 同步码格式无效，请确认完整复制了旅伴发来的口令。';
+        }
+      });
+    }
+
+    // ===== INIT =====
+    loadState();
+    initMotion();
+    initSyncModal();
+    updateCountdown();
+    setInterval(updateCountdown, 1000);
+    renderDateTabs();
+    renderDayPanel(false);
+    renderStays();
+    renderChecklistTabs();
+    renderChecklists();
+
+    document.getElementById('add-item-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const textEl = document.getElementById('new-item-text');
+      const catEl = document.getElementById('new-item-cat');
+      const text = textEl.value.trim();
+      if (!text) return;
+      state.custom.push({
+        id: 'u_' + Date.now().toString(36),
+        cat: catEl.value,
+        text
+      });
+      textEl.value = '';
+      saveState();
+      renderChecklists();
+      showToast('已添加到清单');
+    });
+  </script>
+</body>
+</html>
