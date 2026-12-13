@@ -1,0 +1,1375 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>旅行影像每日归档工具 | Travel Media Archive</title>
+  <meta name="description" content="跨手机与运动相机的旅行每日照片、视频归档工具：自动按拍摄日期归类到 D0–Dn、读取 GPS 足迹地图、支持大视频外链关联、本地离线存储与可选 Cloudflare R2 云端同步。" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <style>
+    :root {
+      --background: #f3f7f6;
+      --card: #ffffff;
+      --border: #dce7e5;
+      --foreground: #0f2428;
+      --muted-foreground: #526a6e;
+      --accent: #e6f2f0;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --background: #091316;
+        --card: #102026;
+        --border: #1e353d;
+        --foreground: #ecfdf5;
+        --muted-foreground: #94b3b8;
+        --accent: #183038;
+      }
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", Roboto, sans-serif;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .drop-active {
+      border-color: #0d9488 !important;
+      background-color: rgba(13, 148, 136, 0.12) !important;
+    }
+    #trip-map {
+      height: 460px;
+      width: 100%;
+      border-radius: 1rem;
+      z-index: 1;
+    }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0 min-h-screen">
+
+  <!-- Sticky Header -->
+  <header class="sticky top-0 z-40 border-b border-[var(--border)] bg-[var(--card)]/90 backdrop-blur-md">
+    <div class="max-w-6xl mx-auto px-3 sm:px-6 h-14 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2 min-w-0">
+        <a href="./index.html" id="back-to-trip" title="返回新西兰南岛行程手账"
+          class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-[var(--border)] hover:bg-[var(--accent)] text-xs font-medium shrink-0 transition-colors">
+          <span>←</span><span class="hidden sm:inline">行程手账</span>
+        </a>
+        <div class="flex items-center gap-2 min-w-0">
+          <span class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-teal-600 text-white text-xs font-bold shrink-0">📸</span>
+          <select id="trip-selector" aria-label="切换旅行项目"
+            class="max-w-[165px] sm:max-w-[260px] truncate px-2 py-1 rounded-lg border border-[var(--border)] bg-[var(--background)] text-xs sm:text-sm font-semibold text-[var(--foreground)] cursor-pointer">
+          </select>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button id="btn-new-trip" type="button"
+          class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-[var(--border)] hover:bg-[var(--accent)] text-xs font-medium cursor-pointer transition-colors">
+          <span>＋</span><span class="hidden sm:inline">新建旅行</span>
+        </button>
+        <button id="btn-cloud-settings" type="button"
+          class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-[var(--border)] hover:bg-[var(--accent)] text-xs font-medium cursor-pointer transition-colors">
+          <span>☁️</span><span class="hidden md:inline">云端/备份</span>
+        </button>
+        <label for="file-input-main"
+          class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold cursor-pointer transition-colors shadow-sm">
+          <span>⬆️</span><span>导入影像</span>
+        </label>
+        <input id="file-input-main" type="file" accept="image/*,video/*" multiple class="hidden" />
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-3 sm:px-6 py-5 pb-16 space-y-5">
+
+    <!-- Top Stats + View Switcher -->
+    <section class="rounded-2xl bg-[var(--card)] border border-[var(--border)] p-4 sm:p-5 space-y-4">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div class="space-y-1">
+          <div class="flex flex-wrap items-center gap-2">
+            <h1 id="trip-title" class="text-lg sm:text-xl font-bold tracking-tight">🇳🇿 2026 新西兰南岛圣诞跨年自驾</h1>
+            <span id="cloud-badge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">
+              💾 本地离线库（IndexedDB）
+            </span>
+          </div>
+          <p id="trip-subtitle" class="text-xs text-[var(--muted-foreground)]">
+            自动读取 EXIF 时间/设备/GPS 按天归档 · 支持 iPhone / OPPO / Pocket 3 素材管理
+          </p>
+        </div>
+
+        <!-- View Switcher -->
+        <div class="inline-flex p-1 rounded-xl bg-[var(--background)] border border-[var(--border)] self-start">
+          <button type="button" data-view="gallery" class="view-tab px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer transition-colors bg-teal-600 text-white">
+            📅 每日归档
+          </button>
+          <button type="button" data-view="map" class="view-tab px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer transition-colors text-[var(--muted-foreground)] hover:text-[var(--foreground)]">
+            🗺️ 足迹地图
+          </button>
+          <button type="button" data-view="workflow" class="view-tab px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer transition-colors text-[var(--muted-foreground)] hover:text-[var(--foreground)]">
+            🗂️ 硬盘目录助手
+          </button>
+        </div>
+      </div>
+
+      <!-- Summary Counters -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-center">
+        <div class="rounded-xl bg-[var(--background)] border border-[var(--border)] py-2.5 px-3">
+          <div id="stat-total" class="text-lg sm:text-xl font-bold font-mono text-teal-700 dark:text-teal-300">0</div>
+          <div class="text-[11px] text-[var(--muted-foreground)]">已归档影像</div>
+        </div>
+        <div class="rounded-xl bg-[var(--background)] border border-[var(--border)] py-2.5 px-3">
+          <div id="stat-photos" class="text-lg sm:text-xl font-bold font-mono">0 / 0</div>
+          <div class="text-[11px] text-[var(--muted-foreground)]">照片 / 视频</div>
+        </div>
+        <div class="rounded-xl bg-[var(--background)] border border-[var(--border)] py-2.5 px-3">
+          <div id="stat-starred" class="text-lg sm:text-xl font-bold font-mono text-amber-600 dark:text-amber-400">0</div>
+          <div class="text-[11px] text-[var(--muted-foreground)]">⭐ 精选高光</div>
+        </div>
+        <div class="rounded-xl bg-[var(--background)] border border-[var(--border)] py-2.5 px-3">
+          <div id="stat-storage" class="text-lg sm:text-xl font-bold font-mono">0 MB</div>
+          <div class="text-[11px] text-[var(--muted-foreground)]">本地占用空间</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 1: DAILY GALLERY -->
+    <section id="view-gallery" class="space-y-4">
+      <!-- Day Switcher Tabs -->
+      <div id="day-tabs" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1" role="tablist"></div>
+
+      <!-- Dropzone + Filters Bar -->
+      <div class="rounded-2xl bg-[var(--card)] border border-[var(--border)] p-4 space-y-3">
+        <div id="dropzone"
+          class="rounded-xl border-2 border-dashed border-[var(--border)] hover:border-teal-500/70 bg-[var(--background)]/60 p-4 sm:p-5 text-center transition-colors cursor-pointer">
+          <div class="text-2xl mb-1">📷 🎬</div>
+          <div class="text-xs sm:text-sm font-semibold">点击选择或拖拽照片 / 视频到这里批量导入</div>
+          <div class="text-[11px] sm:text-xs text-[var(--muted-foreground)] mt-1">
+            自动识别拍摄日期归入对应天数（若超出行程日期则归入当前选中天）；4K 大视频（&gt;40MB）自动提取封面帧与时长，不撑爆浏览器空间
+          </div>
+          <div id="upload-progress" class="hidden mt-3 max-w-md mx-auto space-y-1">
+            <div class="h-2 rounded-full bg-[var(--border)] overflow-hidden">
+              <div id="upload-bar" class="h-full bg-teal-600 transition-all duration-200" style="width:0%"></div>
+            </div>
+            <div id="upload-status" class="text-[11px] text-teal-700 dark:text-teal-300 font-medium">正在处理...</div>
+          </div>
+        </div>
+
+        <!-- Filters & Day Info -->
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+          <div id="active-day-banner" class="text-xs sm:text-sm font-semibold text-[var(--foreground)]"></div>
+          <div class="flex flex-wrap items-center gap-1.5 text-xs">
+            <button type="button" data-filter="all" class="filter-pill px-2.5 py-1 rounded-lg border font-medium cursor-pointer bg-teal-600 text-white border-teal-600">全部</button>
+            <button type="button" data-filter="photo" class="filter-pill px-2.5 py-1 rounded-lg border font-medium cursor-pointer bg-[var(--background)] border-[var(--border)]">📷 照片</button>
+            <button type="button" data-filter="video" class="filter-pill px-2.5 py-1 rounded-lg border font-medium cursor-pointer bg-[var(--background)] border-[var(--border)]">🎬 视频</button>
+            <button type="button" data-filter="star" class="filter-pill px-2.5 py-1 rounded-lg border font-medium cursor-pointer bg-[var(--background)] border-[var(--border)]">⭐ 精选</button>
+            <button type="button" data-filter="Pocket 3" class="filter-pill px-2.5 py-1 rounded-lg border font-medium cursor-pointer bg-[var(--background)] border-[var(--border)]">🎥 Pocket 3</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Media Grid -->
+      <div id="media-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3"></div>
+    </section>
+
+    <!-- VIEW 2: MAP VIEW -->
+    <section id="view-map" class="hidden space-y-3">
+      <div class="rounded-2xl bg-[var(--card)] border border-[var(--border)] p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base font-bold">🗺️ 旅行影像足迹地图</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">自动显示带 GPS 信息的照片定位及每日预设路线点，点击标记预览照片</p>
+          </div>
+          <span id="map-pin-count" class="text-xs font-mono px-2.5 py-1 rounded-lg bg-[var(--background)] border border-[var(--border)]">0 个定位点</span>
+        </div>
+        <div id="trip-map"></div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: SSD FOLDER & WORKFLOW HELPER -->
+    <section id="view-workflow" class="hidden space-y-4">
+      <div class="rounded-2xl bg-[var(--card)] border border-[var(--border)] p-4 sm:p-5 space-y-4">
+        <div>
+          <h2 class="text-base sm:text-lg font-bold">🗂️ 硬盘 / 网盘每日归档目录一键生成</h2>
+          <p class="text-xs text-[var(--muted-foreground)] mt-0.5">
+            每天晚上把 Pocket 3 4K 原片与手机原图拷进移动固态硬盘或网盘时，直接用以下统一规范目录，回来剪片找素材秒定位。
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold">🍎 Mac / Linux 终端一键建目录</span>
+              <button type="button" id="btn-copy-sh" class="px-2.5 py-1 rounded-lg bg-teal-600 hover:bg-teal-700 text-white text-xs font-medium cursor-pointer">复制命令</button>
+            </div>
+            <pre id="script-sh" class="p-3 rounded-xl bg-[var(--background)] border border-[var(--border)] text-[11px] font-mono overflow-x-auto leading-relaxed"></pre>
+          </div>
+          <div class="space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold">🪟 Windows PowerShell 一键建目录</span>
+              <button type="button" id="btn-copy-ps" class="px-2.5 py-1 rounded-lg bg-teal-600 hover:bg-teal-700 text-white text-xs font-medium cursor-pointer">复制命令</button>
+            </div>
+            <pre id="script-ps" class="p-3 rounded-xl bg-[var(--background)] border border-[var(--border)] text-[11px] font-mono overflow-x-auto leading-relaxed"></pre>
+          </div>
+        </div>
+
+        <div class="rounded-xl bg-teal-600/10 border border-teal-600/20 p-3.5 text-xs leading-relaxed space-y-1">
+          <div class="font-bold text-teal-700 dark:text-teal-300">💡 推荐每晚 10 分钟归档 SOP（iPhone + OPPO + Pocket 3）</div>
+          <div>1. <strong>原片落盘</strong>：Pocket 3 插读卡器直接将当天素材拷进对应 <code>Pocket3/</code> 目录；手机开启 Google Photos 或网盘 Wi-Fi 自动备份。</div>
+          <div>2. <strong>精选入库</strong>：打开本工具，把当天最满意的 5–15 张照片 + 1–2 段剪好的短视频拖进来归档并打 ⭐ 精选。</div>
+          <div>3. <strong>4K 大视频关联</strong>：大于 40MB 的 Pocket 3 片段拖进来后会自动保存封面图和时长，你也可以在详情里粘贴它的网盘链接或硬盘路径。</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- LIGHTBOX MODAL -->
+  <div id="lightbox" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/85 backdrop-blur-sm p-3 sm:p-6" role="dialog" aria-modal="true">
+    <div class="w-full max-w-4xl max-h-[92vh] rounded-2xl bg-[var(--card)] border border-[var(--border)] overflow-hidden flex flex-col md:flex-row shadow-2xl">
+      <!-- Media Preview Area -->
+      <div class="relative flex-1 bg-black flex items-center justify-center min-h-[260px] max-h-[55vh] md:max-h-[88vh]">
+        <div id="lb-media-wrap" class="w-full h-full flex items-center justify-center p-2"></div>
+        <button id="lb-prev" type="button" aria-label="上一张"
+          class="absolute left-2 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-black/55 hover:bg-black/80 text-white text-lg flex items-center justify-center cursor-pointer">‹</button>
+        <button id="lb-next" type="button" aria-label="下一张"
+          class="absolute right-2 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-black/55 hover:bg-black/80 text-white text-lg flex items-center justify-center cursor-pointer">›</button>
+      </div>
+
+      <!-- Metadata & Edit Sidebar -->
+      <div class="w-full md:w-80 p-4 space-y-3 overflow-y-auto border-t md:border-t-0 md:border-l border-[var(--border)] text-xs">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-1.5">
+            <button id="lb-star" type="button" class="px-2.5 py-1 rounded-lg border border-[var(--border)] hover:bg-[var(--accent)] font-semibold cursor-pointer">☆ 精选</button>
+            <button id="lb-download" type="button" class="px-2.5 py-1 rounded-lg border border-[var(--border)] hover:bg-[var(--accent)] cursor-pointer">⬇️ 保存</button>
+          </div>
+          <button id="lb-close" type="button" class="w-8 h-8 rounded-lg hover:bg-[var(--accent)] text-base flex items-center justify-center cursor-pointer">✕</button>
+        </div>
+
+        <div id="lb-meta" class="rounded-xl bg-[var(--background)] border border-[var(--border)] p-2.5 space-y-1 text-[11px] text-[var(--muted-foreground)]"></div>
+
+        <div class="space-y-1">
+          <label class="font-semibold block">归属日期</label>
+          <select id="lb-day" class="w-full px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)]"></select>
+        </div>
+
+        <div class="space-y-1">
+          <label class="font-semibold block">拍摄设备</label>
+          <select id="lb-device" class="w-full px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)]">
+            <option value="iPhone">📱 iPhone</option>
+            <option value="OPPO">📱 OPPO</option>
+            <option value="Pocket 3">🎥 Pocket 3</option>
+            <option value="相机/其他">📷 相机 / 其他</option>
+          </select>
+        </div>
+
+        <div class="space-y-1">
+          <label class="font-semibold block">照片 / 视频说明</label>
+          <textarea id="lb-caption" rows="2" placeholder="写一句当时的故事、机位或景点名..."
+            class="w-full px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] resize-none"></textarea>
+        </div>
+
+        <div class="space-y-1">
+          <label class="font-semibold block">原片网盘链接 / 硬盘路径（选填）</label>
+          <input id="lb-ext-link" type="text" placeholder="如：Google Photos 链接或 SSD/D3/DJI_0012.MP4"
+            class="w-full px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)]" />
+        </div>
+
+        <div class="flex items-center justify-between pt-2 border-t border-[var(--border)]">
+          <button id="lb-delete" type="button" class="px-3 py-1.5 rounded-lg text-red-600 dark:text-red-400 hover:bg-red-500/10 font-medium cursor-pointer">🗑️ 删除</button>
+          <button id="lb-save" type="button" class="px-4 py-1.5 rounded-lg bg-teal-600 hover:bg-teal-700 text-white font-semibold cursor-pointer">保存修改</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- NEW TRIP MODAL -->
+  <div id="trip-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 backdrop-blur-sm p-4" role="dialog" aria-modal="true">
+    <form id="trip-form" class="w-full max-w-md rounded-2xl bg-[var(--card)] border border-[var(--border)] p-5 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold">✈️ 新建旅行归档项目</h3>
+        <button type="button" id="close-trip-modal" class="w-8 h-8 rounded-lg hover:bg-[var(--accent)] cursor-pointer">✕</button>
+      </div>
+      <p class="text-xs text-[var(--muted-foreground)]">本工具可无限复用，输入起止日期即可自动生成每日（D1–Dn）归档标签。</p>
+      <div class="space-y-3 text-xs">
+        <div>
+          <label class="font-semibold block mb-1">旅行名称</label>
+          <input id="new-trip-name" required type="text" placeholder="如：🇯🇵 2027 北海道赏樱自驾"
+            class="w-full px-3 py-2 rounded-xl border border-[var(--border)] bg-[var(--background)]" />
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="font-semibold block mb-1">出发日期</label>
+            <input id="new-trip-start" required type="date"
+              class="w-full px-3 py-2 rounded-xl border border-[var(--border)] bg-[var(--background)]" />
+          </div>
+          <div>
+            <label class="font-semibold block mb-1">返程日期</label>
+            <input id="new-trip-end" required type="date"
+              class="w-full px-3 py-2 rounded-xl border border-[var(--border)] bg-[var(--background)]" />
+          </div>
+        </div>
+      </div>
+      <div class="flex justify-end gap-2">
+        <button type="button" id="cancel-trip-modal" class="px-3.5 py-2 rounded-xl border border-[var(--border)] text-xs cursor-pointer">取消</button>
+        <button type="submit" class="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold cursor-pointer">创建并切换</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- CLOUD / BACKUP MODAL -->
+  <div id="cloud-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 backdrop-blur-sm p-4" role="dialog" aria-modal="true">
+    <div class="w-full max-w-xl max-h-[88vh] overflow-y-auto rounded-2xl bg-[var(--card)] border border-[var(--border)] p-5 space-y-4 shadow-2xl text-xs">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold">☁️ 备份导出 & 可选 Cloudflare R2 云端同步</h3>
+        <button type="button" id="close-cloud-modal" class="w-8 h-8 rounded-lg hover:bg-[var(--accent)] cursor-pointer">✕</button>
+      </div>
+
+      <!-- Local Backup / Restore -->
+      <div class="rounded-xl bg-[var(--background)] border border-[var(--border)] p-3.5 space-y-2.5">
+        <div class="font-bold text-sm">📦 方式 1：本地 JSON 备份与跨设备合并（零配置）</div>
+        <p class="text-[var(--muted-foreground)] leading-relaxed">
+          导出当前旅行的所有精选照片缩略图、每日文字说明、GPS 与设备记录为 JSON 文件；发给旅伴或在电脑打开导入，即可无损合并。
+        </p>
+        <div class="flex flex-wrap gap-2">
+          <button id="btn-export-json" type="button" class="px-3 py-1.5 rounded-lg bg-teal-600 hover:bg-teal-700 text-white font-semibold cursor-pointer">⬇️ 导出当前旅行备份 (.json)</button>
+          <label for="input-import-json" class="px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--accent)] font-semibold cursor-pointer">⬆️ 导入并合并备份</label>
+          <input id="input-import-json" type="file" accept="application/json,.json" class="hidden" />
+        </div>
+      </div>
+
+      <!-- Optional Cloudflare R2 Worker Config -->
+      <div class="rounded-xl bg-[var(--background)] border border-[var(--border)] p-3.5 space-y-3">
+        <div class="font-bold text-sm">⚡ 方式 2：对接自己的 Cloudflare R2 免费云端存储（10GB 免费）</div>
+        <p class="text-[var(--muted-foreground)] leading-relaxed">
+          如果你希望 iPhone、OPPO、电脑实时互通原图，可以在 Cloudflare 免费建一个 R2 Bucket + Worker，把 Worker 地址和自设口令填在这里即可自动云端同步。
+        </p>
+        <div class="space-y-2">
+          <div>
+            <label class="font-semibold block mb-1">Cloudflare Worker URL</label>
+            <input id="cfg-worker-url" type="url" placeholder="https://travel-archive.yourname.workers.dev"
+              class="w-full px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] font-mono" />
+          </div>
+          <div>
+            <label class="font-semibold block mb-1">访问口令（Passcode）</label>
+            <input id="cfg-worker-token" type="password" placeholder="你自己在 Worker 环境变量里设置的口令"
+              class="w-full px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] font-mono" />
+          </div>
+          <div class="flex flex-wrap gap-2 pt-1">
+            <button id="btn-save-cloud" type="button" class="px-3 py-1.5 rounded-lg bg-teal-600 hover:bg-teal-700 text-white font-semibold cursor-pointer">保存云端配置</button>
+            <button id="btn-pull-cloud" type="button" class="px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--accent)] font-medium cursor-pointer">🔄 从云端拉取</button>
+            <button id="btn-copy-worker" type="button" class="px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--accent)] font-medium cursor-pointer">📋 复制 Worker 后端代码</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-xl bg-slate-900 text-white text-xs sm:text-sm font-medium shadow-xl opacity-0 pointer-events-none transition-opacity duration-200"></div>
+
+  <script>
+    // =========================================================================
+    // 1. DEFAULT TRIP DATA (NZ South Island 2026) + MULTI-TRIP STORAGE
+    // =========================================================================
+    const TRIPS_KEY = 'travel_archive_trips_v1';
+    const CLOUD_KEY = 'travel_archive_cloud_v1';
+
+    const DEFAULT_NZ_TRIP = {
+      id: 'nz-2026',
+      name: '🇳🇿 2026 新西兰南岛圣诞跨年自驾',
+      days: [
+        { id: 'D0', date: '2026-12-24', label: '12/24', short: '香港→广州', folder: '2026-12-24_D0_HK_Guangzhou', lat: 23.3924, lng: 113.2988 },
+        { id: 'D1', date: '2026-12-25', label: '12/25', short: '抵基督城',   folder: '2026-12-25_D1_Christchurch', lat: -43.4894, lng: 172.5322 },
+        { id: 'D2', date: '2026-12-26', label: '12/26', short: '提车·蒂马鲁', folder: '2026-12-26_D2_Timaru',      lat: -44.3970, lng: 171.2550 },
+        { id: 'D3', date: '2026-12-27', label: '12/27', short: '蒂卡波·库克山', folder: '2026-12-27_D3_Tekapo_MtCook', lat: -43.7346, lng: 170.0962 },
+        { id: 'D4', date: '2026-12-28', label: '12/28', short: '米尔福德峡湾', folder: '2026-12-28_D4_MilfordSound', lat: -44.6716, lng: 167.9256 },
+        { id: 'D5', date: '2026-12-29', label: '12/29', short: '格林诺奇·皇后镇', folder: '2026-12-29_D5_Queenstown', lat: -45.0312, lng: 168.6626 },
+        { id: 'D6', date: '2026-12-30', label: '12/30', short: '樱桃·瓦纳卡·农场', folder: '2026-12-30_D6_Wanaka_Farm', lat: -44.7032, lng: 169.1321 },
+        { id: 'D7', date: '2026-12-31', label: '12/31', short: '基督城跨年', folder: '2026-12-31_D7_Christchurch_NYE', lat: -43.5321, lng: 172.6362 },
+        { id: 'D8', date: '2027-01-01', label: '01/01', short: '植物园·返程', folder: '2027-01-01_D8_Botanic_Return', lat: -43.5305, lng: 172.6203 }
+      ]
+    };
+
+    let trips = [];
+    let currentTripId = 'nz-2026';
+    let activeDay = 'ALL'; // 'ALL' or 'D0'..'D8'
+    let activeFilter = 'all';
+    let activeView = 'gallery';
+    let mediaItems = []; // loaded from IndexedDB for current trip
+    let filteredItems = [];
+    let lightboxIndex = -1;
+    let leafletMap = null;
+    let leafletLayer = null;
+
+    function loadTrips() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(TRIPS_KEY) || 'null');
+        if (Array.isArray(saved) && saved.length > 0) {
+          trips = saved;
+        } else {
+          trips = [DEFAULT_NZ_TRIP];
+        }
+      } catch (e) {
+        trips = [DEFAULT_NZ_TRIP];
+      }
+      const params = new URLSearchParams(location.search);
+      const qTrip = params.get('trip');
+      const qDay = params.get('day');
+      if (qTrip && trips.some(t => t.id === qTrip)) currentTripId = qTrip;
+      else currentTripId = trips[0].id;
+      const trip = getCurrentTrip();
+      if (qDay && trip.days.some(d => d.id === qDay)) activeDay = qDay;
+    }
+
+    function saveTrips() {
+      localStorage.setItem(TRIPS_KEY, JSON.stringify(trips));
+    }
+
+    function getCurrentTrip() {
+      return trips.find(t => t.id === currentTripId) || trips[0];
+    }
+
+    // =========================================================================
+    // 2. INDEXEDDB STORAGE ENGINE (OFFLINE-FIRST)
+    // =========================================================================
+    const DB_NAME = 'TravelMediaArchiveDB';
+    const DB_VERSION = 1;
+    const STORE_NAME = 'media';
+
+    function openDB() {
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open(DB_NAME, DB_VERSION);
+        req.onupgradeneeded = () => {
+          const db = req.result;
+          if (!db.objectStoreNames.contains(STORE_NAME)) {
+            const store = db.createObjectStore(STORE_NAME, { keyPath: 'id' });
+            store.createIndex('tripId', 'tripId', { unique: false });
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function dbGetByTrip(tripId) {
+      const db = await openDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, 'readonly');
+        const idx = tx.objectStore(STORE_NAME).index('tripId');
+        const req = idx.getAll(tripId);
+        req.onsuccess = () => resolve((req.result || []).sort((a, b) => (a.takenAt || 0) - (b.takenAt || 0)));
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function dbPut(item) {
+      const db = await openDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, 'readwrite');
+        tx.objectStore(STORE_NAME).put(item);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+
+    async function dbDelete(id) {
+      const db = await openDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, 'readwrite');
+        tx.objectStore(STORE_NAME).delete(id);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+
+    // =========================================================================
+    // 3. ZERO-DEPENDENCY PURE-JS JPEG EXIF PARSER (DateTime, Camera, GPS)
+    // =========================================================================
+    function parseJpegExif(arrayBuffer) {
+      const result = { takenAt: null, make: '', model: '', lat: null, lng: null };
+      try {
+        const view = new DataView(arrayBuffer);
+        if (view.byteLength < 12 || view.getUint16(0, false) !== 0xFFD8) return result;
+        let offset = 2;
+        while (offset < view.byteLength - 4) {
+          const marker = view.getUint16(offset, false);
+          offset += 2;
+          if (marker === 0xFFE1) {
+            const length = view.getUint16(offset, false);
+            if (getAscii(view, offset + 2, 4) !== 'Exif') { offset += length; continue; }
+            const tiffStart = offset + 8;
+            const little = view.getUint16(tiffStart, false) === 0x4949;
+            const ifd0Offset = tiffStart + view.getUint32(tiffStart + 4, little);
+            const ifd0 = readIfd(view, tiffStart, ifd0Offset, little);
+            if (ifd0[0x010F]) result.make = String(ifd0[0x010F]).trim();
+            if (ifd0[0x0110]) result.model = String(ifd0[0x0110]).trim();
+            if (ifd0[0x0132]) result.takenAt = parseExifDate(ifd0[0x0132]);
+            if (ifd0[0x8769]) {
+              const exifIfd = readIfd(view, tiffStart, tiffStart + ifd0[0x8769], little);
+              if (exifIfd[0x9003]) result.takenAt = parseExifDate(exifIfd[0x9003]) || result.takenAt;
+            }
+            if (ifd0[0x8825]) {
+              const gps = readIfd(view, tiffStart, tiffStart + ifd0[0x8825], little);
+              if (Array.isArray(gps[0x0002]) && Array.isArray(gps[0x0004])) {
+                let lat = gps[0x0002][0] + gps[0x0002][1] / 60 + gps[0x0002][2] / 3600;
+                let lng = gps[0x0004][0] + gps[0x0004][1] / 60 + gps[0x0004][2] / 3600;
+                if (gps[0x0001] === 'S') lat = -lat;
+                if (gps[0x0003] === 'W') lng = -lng;
+                if (isFinite(lat) && isFinite(lng)) {
+                  result.lat = Number(lat.toFixed(6));
+                  result.lng = Number(lng.toFixed(6));
+                }
+              }
+            }
+            break;
+          } else if ((marker & 0xFF00) !== 0xFF00) {
+            break;
+          } else {
+            offset += view.getUint16(offset, false);
+          }
+        }
+      } catch (e) {}
+      return result;
+    }
+
+    function getAscii(view, start, len) {
+      let s = '';
+      for (let i = 0; i < len && start + i < view.byteLength; i++) {
+        const c = view.getUint8(start + i);
+        if (c === 0) break;
+        s += String.fromCharCode(c);
+      }
+      return s;
+    }
+
+    function readIfd(view, tiffStart, dirStart, little) {
+      const tags = {};
+      if (dirStart + 2 > view.byteLength) return tags;
+      const count = view.getUint16(dirStart, little);
+      for (let i = 0; i < count; i++) {
+        const entry = dirStart + 2 + i * 12;
+        if (entry + 12 > view.byteLength) break;
+        const tag = view.getUint16(entry, little);
+        const type = view.getUint16(entry + 2, little);
+        const num = view.getUint32(entry + 4, little);
+        const valOffset = entry + 8;
+        if (type === 2) { // ASCII
+          const strOffset = num > 4 ? tiffStart + view.getUint32(valOffset, little) : valOffset;
+          tags[tag] = getAscii(view, strOffset, num);
+        } else if (type === 4 && num === 1) { // LONG
+          tags[tag] = view.getUint32(valOffset, little);
+        } else if (type === 5) { // RATIONAL
+          const ratOffset = tiffStart + view.getUint32(valOffset, little);
+          const vals = [];
+          for (let j = 0; j < num && ratOffset + j * 8 + 8 <= view.byteLength; j++) {
+            const n = view.getUint32(ratOffset + j * 8, little);
+            const d = view.getUint32(ratOffset + j * 8 + 4, little);
+            vals.push(d ? n / d : 0);
+          }
+          tags[tag] = num === 1 ? vals[0] : vals;
+        }
+      }
+      return tags;
+    }
+
+    function parseExifDate(str) {
+      const m = String(str || '').match(/(\d{4}):(\d{2}):(\d{2})\s+(\d{2}):(\d{2}):(\d{2})/);
+      if (!m) return null;
+      return new Date(`${m[1]}-${m[2]}-${m[3]}T${m[4]}:${m[5]}:${m[6]}`).getTime();
+    }
+
+    // =========================================================================
+    // 4. MEDIA PROCESSING (Image Resize + Video Poster Extraction)
+    // =========================================================================
+    function detectDevice(filename, make, model) {
+      const combined = `${filename} ${make} ${model}`.toLowerCase();
+      if (combined.includes('dji') || combined.includes('osmo') || combined.includes('pocket')) return 'Pocket 3';
+      if (combined.includes('apple') || combined.includes('iphone')) return 'iPhone';
+      if (combined.includes('oppo') || combined.includes('find n')) return 'OPPO';
+      if (/^img_\d+/i.test(filename)) return 'iPhone';
+      return '相机/其他';
+    }
+
+    function matchDayByTimestamp(ts, trip, fallbackDay) {
+      const d = new Date(ts);
+      const ymd = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      const matched = trip.days.find(day => day.date === ymd);
+      if (matched) return matched.id;
+      if (fallbackDay && fallbackDay !== 'ALL') return fallbackDay;
+      return trip.days[0].id;
+    }
+
+    function resizeImageToDataUrl(file, maxEdge, quality) {
+      return new Promise((resolve, reject) => {
+        const url = URL.createObjectURL(file);
+        const img = new Image();
+        img.onload = () => {
+          let { width, height } = img;
+          const origW = width, origH = height;
+          if (width > maxEdge || height > maxEdge) {
+            if (width >= height) {
+              height = Math.round((height * maxEdge) / width);
+              width = maxEdge;
+            } else {
+              width = Math.round((width * maxEdge) / height);
+              height = maxEdge;
+            }
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, width, height);
+          URL.revokeObjectURL(url);
+          resolve({
+            dataUrl: canvas.toDataURL('image/jpeg', quality),
+            width: origW,
+            height: origH
+          });
+        };
+        img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('Image load failed')); };
+        img.src = url;
+      });
+    }
+
+    function extractVideoMeta(file) {
+      return new Promise((resolve) => {
+        const url = URL.createObjectURL(file);
+        const video = document.createElement('video');
+        video.preload = 'metadata';
+        video.muted = true;
+        video.playsInline = true;
+        let done = false;
+        const finish = (thumbUrl, duration, w, h) => {
+          if (done) return;
+          done = true;
+          URL.revokeObjectURL(url);
+          resolve({ thumbUrl, duration, width: w, height: h });
+        };
+        video.onloadeddata = () => {
+          video.currentTime = Math.min(0.5, (video.duration || 1) / 4);
+        };
+        video.onseeked = () => {
+          try {
+            const w = video.videoWidth || 640;
+            const h = video.videoHeight || 360;
+            const scale = Math.min(1, 560 / Math.max(w, h));
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.round(w * scale);
+            canvas.height = Math.round(h * scale);
+            canvas.getContext('2d').drawImage(video, 0, 0, canvas.width, canvas.height);
+            finish(canvas.toDataURL('image/jpeg', 0.8), Math.round(video.duration || 0), w, h);
+          } catch (e) {
+            finish('', Math.round(video.duration || 0), video.videoWidth || 0, video.videoHeight || 0);
+          }
+        };
+        video.onerror = () => finish('', 0, 0, 0);
+        setTimeout(() => finish('', 0, 0, 0), 6000);
+        video.src = url;
+      });
+    }
+
+    async function handleFilesUpload(fileList) {
+      const files = Array.from(fileList || []).filter(f => f.type.startsWith('image/') || f.type.startsWith('video/'));
+      if (!files.length) return;
+
+      const trip = getCurrentTrip();
+      const progWrap = document.getElementById('upload-progress');
+      const bar = document.getElementById('upload-bar');
+      const status = document.getElementById('upload-status');
+      progWrap.classList.remove('hidden');
+
+      let added = 0;
+      const cloudCfg = getCloudConfig();
+
+      for (let i = 0; i < files.length; i++) {
+        const file = files[i];
+        status.textContent = `正在处理 (${i + 1}/${files.length})：${file.name}`;
+        bar.style.width = Math.round(((i + 0.3) / files.length) * 100) + '%';
+
+        const isVideo = file.type.startsWith('video/');
+        let takenAt = file.lastModified || Date.now();
+        let make = '', model = '', lat = null, lng = null;
+
+        if (!isVideo && (file.type === 'image/jpeg' || /\.jpe?g$/i.test(file.name))) {
+          try {
+            const buf = await file.slice(0, 131072).arrayBuffer();
+            const exif = parseJpegExif(buf);
+            if (exif.takenAt) takenAt = exif.takenAt;
+            make = exif.make;
+            model = exif.model;
+            lat = exif.lat;
+            lng = exif.lng;
+          } catch (e) {}
+        }
+
+        const dayId = matchDayByTimestamp(takenAt, trip, activeDay);
+        const device = detectDevice(file.name, make, model);
+        const id = 'm_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7);
+
+        let thumbUrl = '', displayUrl = '', videoBlob = null, duration = 0, width = 0, height = 0, storedBytes = 0;
+
+        if (isVideo) {
+          const meta = await extractVideoMeta(file);
+          thumbUrl = meta.thumbUrl;
+          duration = meta.duration;
+          width = meta.width;
+          height = meta.height;
+          if (file.size <= 40 * 1024 * 1024) {
+            videoBlob = file;
+            storedBytes = file.size + thumbUrl.length;
+          } else {
+            storedBytes = thumbUrl.length;
+          }
+        } else {
+          try {
+            const thumb = await resizeImageToDataUrl(file, 480, 0.78);
+            const full = await resizeImageToDataUrl(file, 1440, 0.85);
+            thumbUrl = thumb.dataUrl;
+            displayUrl = full.dataUrl;
+            width = full.width;
+            height = full.height;
+            storedBytes = thumbUrl.length + displayUrl.length;
+          } catch (e) {
+            continue;
+          }
+        }
+
+        const record = {
+          id,
+          tripId: trip.id,
+          dayId,
+          type: isVideo ? 'video' : 'photo',
+          name: file.name,
+          size: file.size,
+          storedBytes,
+          takenAt,
+          device,
+          camera: [make, model].filter(Boolean).join(' '),
+          lat,
+          lng,
+          width,
+          height,
+          duration,
+          thumbUrl,
+          displayUrl,
+          videoBlob,
+          starred: false,
+          caption: '',
+          extLink: ''
+        };
+
+        await dbPut(record);
+        if (cloudCfg.url && !isVideo) {
+          pushItemToCloud(record, cloudCfg).catch(() => {});
+        }
+        added++;
+        bar.style.width = Math.round(((i + 1) / files.length) * 100) + '%';
+      }
+
+      progWrap.classList.add('hidden');
+      bar.style.width = '0%';
+      await refreshCurrentTripMedia();
+      showToast(`✅ 成功归档 ${added} 个影像文件`);
+    }
+
+    // =========================================================================
+    // 5. RENDERING (Trips, Day Tabs, Gallery, Stats, Map, Scripts)
+    // =========================================================================
+    function escapeHtml(s) {
+      return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function formatDuration(sec) {
+      if (!sec) return '0:00';
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return `${m}:${String(s).padStart(2, '0')}`;
+    }
+
+    function formatBytes(b) {
+      if (!b) return '0 MB';
+      if (b < 1024 * 1024) return (b / 1024).toFixed(0) + ' KB';
+      return (b / (1024 * 1024)).toFixed(1) + ' MB';
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.remove('opacity-0');
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => t.classList.add('opacity-0'), 2400);
+    }
+
+    function renderTripSelector() {
+      const sel = document.getElementById('trip-selector');
+      sel.innerHTML = trips.map(t => `<option value="${t.id}" ${t.id === currentTripId ? 'selected' : ''}>${escapeHtml(t.name)}</option>`).join('');
+      const trip = getCurrentTrip();
+      document.getElementById('trip-title').textContent = trip.name;
+      document.getElementById('back-to-trip').href = activeDay !== 'ALL' && trip.id === 'nz-2026'
+        ? `./index.html?day=${activeDay}`
+        : './index.html';
+    }
+
+    function renderStats() {
+      const photos = mediaItems.filter(m => m.type === 'photo').length;
+      const videos = mediaItems.filter(m => m.type === 'video').length;
+      const starred = mediaItems.filter(m => m.starred).length;
+      const bytes = mediaItems.reduce((acc, m) => acc + (m.storedBytes || 0), 0);
+      document.getElementById('stat-total').textContent = mediaItems.length;
+      document.getElementById('stat-photos').textContent = `${photos} / ${videos}`;
+      document.getElementById('stat-starred').textContent = starred;
+      document.getElementById('stat-storage').textContent = formatBytes(bytes);
+
+      const cfg = getCloudConfig();
+      const badge = document.getElementById('cloud-badge');
+      if (cfg.url) {
+        badge.textContent = '☁️ 已连接 Cloudflare R2 云同步';
+        badge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-sky-500/15 text-sky-700 dark:text-sky-300';
+      } else {
+        badge.textContent = '💾 本地离线库（IndexedDB）';
+        badge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-emerald-500/15 text-emerald-700 dark:text-emerald-300';
+      }
+    }
+
+    function renderDayTabs() {
+      const trip = getCurrentTrip();
+      const counts = {};
+      mediaItems.forEach(m => { counts[m.dayId] = (counts[m.dayId] || 0) + 1; });
+
+      const tabs = [
+        { id: 'ALL', label: '全部天数', short: `${mediaItems.length} 项` },
+        ...trip.days.map(d => ({ id: d.id, label: `${d.id} · ${d.label}`, short: d.short, count: counts[d.id] || 0 }))
+      ];
+
+      const wrap = document.getElementById('day-tabs');
+      wrap.innerHTML = tabs.map(t => {
+        const active = t.id === activeDay;
+        return `
+          <button type="button" data-day="${t.id}"
+            class="day-tab shrink-0 px-3 py-2 rounded-xl border text-left transition-colors cursor-pointer ${
+              active
+                ? 'bg-teal-600 text-white border-teal-600 shadow-sm'
+                : 'bg-[var(--card)] text-[var(--foreground)] border-[var(--border)] hover:bg-[var(--accent)]'
+            }">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-bold whitespace-nowrap">${escapeHtml(t.label)}</span>
+              ${t.id !== 'ALL' && t.count > 0 ? `<span class="px-1.5 py-0.2 rounded-full text-[10px] font-mono ${active ? 'bg-white/20 text-white' : 'bg-teal-600/15 text-teal-700 dark:text-teal-300'}">${t.count}</span>` : ''}
+            </div>
+            <div class="text-[11px] mt-0.5 whitespace-nowrap ${active ? 'text-teal-100' : 'text-[var(--muted-foreground)]'}">${escapeHtml(t.short)}</div>
+          </button>
+        `;
+      }).join('');
+
+      wrap.querySelectorAll('.day-tab').forEach(btn => {
+        btn.addEventListener('click', () => {
+          activeDay = btn.dataset.day;
+          renderTripSelector();
+          renderDayTabs();
+          renderGallery();
+        });
+      });
+    }
+
+    function renderGallery() {
+      const trip = getCurrentTrip();
+      const dayObj = trip.days.find(d => d.id === activeDay);
+      const banner = document.getElementById('active-day-banner');
+      banner.textContent = dayObj
+        ? `📅 ${dayObj.id}（${dayObj.date}）· ${dayObj.short}`
+        : `📅 全部行程（共 ${trip.days.length} 天）`;
+
+      filteredItems = mediaItems.filter(m => {
+        if (activeDay !== 'ALL' && m.dayId !== activeDay) return false;
+        if (activeFilter === 'photo' && m.type !== 'photo') return false;
+        if (activeFilter === 'video' && m.type !== 'video') return false;
+        if (activeFilter === 'star' && !m.starred) return false;
+        if (activeFilter === 'Pocket 3' && m.device !== 'Pocket 3') return false;
+        return true;
+      });
+
+      const grid = document.getElementById('media-grid');
+      if (!filteredItems.length) {
+        grid.innerHTML = `
+          <div class="col-span-full rounded-2xl bg-[var(--card)] border border-[var(--border)] p-10 text-center space-y-2">
+            <div class="text-3xl">🌄</div>
+            <div class="text-sm font-semibold">这一天还没有归档影像</div>
+            <p class="text-xs text-[var(--muted-foreground)]">点击上方「导入影像」或直接拖入手机照片 / Pocket 3 视频，系统会自动按拍摄日期归类</p>
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = filteredItems.map((m, idx) => {
+        const dt = new Date(m.takenAt);
+        const timeStr = `${String(dt.getHours()).padStart(2, '0')}:${String(dt.getMinutes()).padStart(2, '0')}`;
+        const preview = m.thumbUrl || m.displayUrl || '';
+        return `
+          <article data-idx="${idx}" class="media-card group relative rounded-2xl overflow-hidden bg-[var(--card)] border border-[var(--border)] hover:border-teal-500/60 transition-all cursor-pointer flex flex-col">
+            <div class="relative aspect-[4/3] bg-slate-900 overflow-hidden">
+              ${preview
+                ? `<img src="${preview}" alt="${escapeHtml(m.caption || m.name)}" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />`
+                : `<div class="w-full h-full flex items-center justify-center text-white text-2xl">🎬</div>`
+              }
+              <!-- Top badges -->
+              <div class="absolute top-2 left-2 flex items-center gap-1">
+                <span class="px-1.5 py-0.5 rounded-md bg-black/60 text-white text-[10px] font-bold">${escapeHtml(m.dayId)}</span>
+                ${m.type === 'video' ? `<span class="px-1.5 py-0.5 rounded-md bg-teal-600/90 text-white text-[10px] font-mono">▶ ${formatDuration(m.duration)}</span>` : ''}
+              </div>
+              <button type="button" data-star-id="${m.id}" title="收藏精选"
+                class="btn-card-star absolute top-2 right-2 w-7 h-7 rounded-full bg-black/50 hover:bg-black/75 text-sm flex items-center justify-center cursor-pointer ${m.starred ? 'text-amber-400' : 'text-white/80'}">
+                ${m.starred ? '★' : '☆'}
+              </button>
+              ${m.lat != null ? `<span title="含 GPS 定位" class="absolute bottom-2 right-2 px-1.5 py-0.5 rounded-md bg-black/55 text-white text-[10px]">📍</span>` : ''}
+            </div>
+            <div class="p-2.5 space-y-1 flex-1 flex flex-col justify-between">
+              <div class="text-xs font-medium line-clamp-1">${escapeHtml(m.caption || m.name)}</div>
+              <div class="flex items-center justify-between text-[10px] text-[var(--muted-foreground)]">
+                <span>${escapeHtml(m.device)}</span>
+                <span class="font-mono">${timeStr}</span>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      grid.querySelectorAll('.media-card').forEach(card => {
+        card.addEventListener('click', (e) => {
+          if (e.target.closest('.btn-card-star')) return;
+          openLightbox(Number(card.dataset.idx));
+        });
+      });
+
+      grid.querySelectorAll('.btn-card-star').forEach(btn => {
+        btn.addEventListener('click', async (e) => {
+          e.stopPropagation();
+          const item = mediaItems.find(x => x.id === btn.dataset.starId);
+          if (!item) return;
+          item.starred = !item.starred;
+          await dbPut(item);
+          renderStats();
+          renderGallery();
+        });
+      });
+    }
+
+    function renderWorkflowScripts() {
+      const trip = getCurrentTrip();
+      const rootFolder = trip.id === 'nz-2026' ? 'NZ_South_Island_2026' : trip.id.replace(/[^a-zA-Z0-9_-]/g, '_');
+      const shLines = [
+        `mkdir -p "${rootFolder}"`,
+        ...trip.days.map(d => `mkdir -p "${rootFolder}/${d.folder}/Phone" "${rootFolder}/${d.folder}/Pocket3"`)
+      ];
+      const psLines = [
+        `New-Item -ItemType Directory -Force -Path "${rootFolder}" | Out-Null`,
+        ...trip.days.map(d => `New-Item -ItemType Directory -Force -Path "${rootFolder}\\${d.folder}\\Phone","${rootFolder}\\${d.folder}\\Pocket3" | Out-Null`)
+      ];
+      document.getElementById('script-sh').textContent = shLines.join('\n');
+      document.getElementById('script-ps').textContent = psLines.join('\n');
+    }
+
+    function renderMap() {
+      const mapEl = document.getElementById('trip-map');
+      if (typeof L === 'undefined') {
+        mapEl.innerHTML = '<div class="h-full flex items-center justify-center text-xs text-[var(--muted-foreground)]">当前处于离线状态，联网后可加载足迹地图。</div>';
+        return;
+      }
+      const trip = getCurrentTrip();
+      if (!leafletMap) {
+        leafletMap = L.map('trip-map').setView([-44.2, 170.2], 7);
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+          maxZoom: 18,
+          attribution: '&copy; OpenStreetMap'
+        }).addTo(leafletMap);
+        leafletLayer = L.layerGroup().addTo(leafletMap);
+      }
+      leafletLayer.clearLayers();
+
+      const bounds = [];
+      let pinCount = 0;
+
+      // Plot trip default stops (subtle route line + day markers)
+      const routePts = trip.days.filter(d => d.lat != null && d.lng != null);
+      if (routePts.length > 1) {
+        L.polyline(routePts.map(d => [d.lat, d.lng]), { color: '#0d9488', weight: 2.5, dashArray: '6,6', opacity: 0.7 }).addTo(leafletLayer);
+      }
+      routePts.forEach(d => {
+        L.circleMarker([d.lat, d.lng], { radius: 6, color: '#0d9488', fillColor: '#14b8a6', fillOpacity: 0.85 })
+          .bindPopup(`<strong>${escapeHtml(d.id)} · ${escapeHtml(d.short)}</strong><br/>${escapeHtml(d.date)}`)
+          .addTo(leafletLayer);
+        bounds.push([d.lat, d.lng]);
+      });
+
+      // Plot geo-tagged media items
+      mediaItems.forEach((m) => {
+        if (m.lat == null || m.lng == null) return;
+        pinCount++;
+        const popupHtml = `
+          <div style="width:160px">
+            ${m.thumbUrl ? `<img src="${m.thumbUrl}" style="width:100%;height:100px;object-fit:cover;border-radius:8px;margin-bottom:6px" />` : ''}
+            <div style="font-weight:600;font-size:12px">${escapeHtml(m.dayId)} · ${escapeHtml(m.caption || m.name)}</div>
+            <div style="font-size:11px;color:#64748b">${escapeHtml(m.device)}</div>
+          </div>
+        `;
+        L.marker([m.lat, m.lng]).bindPopup(popupHtml).addTo(leafletLayer);
+        bounds.push([m.lat, m.lng]);
+      });
+
+      document.getElementById('map-pin-count').textContent = `${pinCount} 张带 GPS 照片 · ${routePts.length} 个行程点`;
+      if (bounds.length) leafletMap.fitBounds(bounds, { padding: [30, 30] });
+      setTimeout(() => leafletMap.invalidateSize(), 120);
+    }
+
+    // =========================================================================
+    // 6. LIGHTBOX VIEWER & EDITOR
+    // =========================================================================
+    let activeObjectUrl = null;
+
+    function openLightbox(idx) {
+      if (idx < 0 || idx >= filteredItems.length) return;
+      lightboxIndex = idx;
+      const item = filteredItems[idx];
+      const lb = document.getElementById('lightbox');
+      const wrap = document.getElementById('lb-media-wrap');
+
+      if (activeObjectUrl) { URL.revokeObjectURL(activeObjectUrl); activeObjectUrl = null; }
+
+      if (item.type === 'video' && item.videoBlob) {
+        activeObjectUrl = URL.createObjectURL(item.videoBlob);
+        wrap.innerHTML = `<video src="${activeObjectUrl}" controls autoplay playsinline class="max-w-full max-h-full rounded-lg"></video>`;
+      } else if (item.type === 'video') {
+        wrap.innerHTML = `
+          <div class="text-center space-y-2 p-4">
+            ${item.thumbUrl ? `<img src="${item.thumbUrl}" class="max-h-[42vh] mx-auto rounded-lg" />` : ''}
+            <div class="text-xs text-slate-300">🎬 原始视频超过 40MB，已保留封面帧与元数据（原片建议存移动硬盘/网盘）</div>
+          </div>
+        `;
+      } else {
+        wrap.innerHTML = `<img src="${item.displayUrl || item.thumbUrl}" alt="${escapeHtml(item.caption || item.name)}" class="max-w-full max-h-full object-contain rounded-lg" />`;
+      }
+
+      const dt = new Date(item.takenAt);
+      const gpsHtml = item.lat != null
+        ? `<div>📍 GPS：<a class="text-teal-600 dark:text-teal-400 underline" target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/search/?api=1&query=${item.lat},${item.lng}">${item.lat}, ${item.lng} ↗</a></div>`
+        : '<div>📍 GPS：未检测到定位信息</div>';
+
+      document.getElementById('lb-meta').innerHTML = `
+        <div class="font-semibold text-[var(--foreground)] truncate">${escapeHtml(item.name)}</div>
+        <div>🕒 时间：${dt.toLocaleString('zh-HK')}</div>
+        <div>📐 规格：${item.width || '-'} × ${item.height || '-'} · ${formatBytes(item.size)}${item.type === 'video' ? ` · ${formatDuration(item.duration)}` : ''}</div>
+        ${item.camera ? `<div>📷 机型：${escapeHtml(item.camera)}</div>` : ''}
+        ${gpsHtml}
+      `;
+
+      const trip = getCurrentTrip();
+      const daySel = document.getElementById('lb-day');
+      daySel.innerHTML = trip.days.map(d => `<option value="${d.id}" ${d.id === item.dayId ? 'selected' : ''}>${d.id} · ${d.date} ${escapeHtml(d.short)}</option>`).join('');
+      document.getElementById('lb-device').value = item.device || '相机/其他';
+      document.getElementById('lb-caption').value = item.caption || '';
+      document.getElementById('lb-ext-link').value = item.extLink || '';
+      document.getElementById('lb-star').textContent = item.starred ? '★ 已精选' : '☆ 精选';
+
+      lb.classList.remove('hidden');
+      lb.classList.add('flex');
+    }
+
+    function closeLightbox() {
+      if (activeObjectUrl) { URL.revokeObjectURL(activeObjectUrl); activeObjectUrl = null; }
+      document.getElementById('lb-media-wrap').innerHTML = '';
+      const lb = document.getElementById('lightbox');
+      lb.classList.add('hidden');
+      lb.classList.remove('flex');
+    }
+
+    // =========================================================================
+    // 7. BACKUP / EXPORT & OPTIONAL CLOUDFLARE R2 WORKER SYNC
+    // =========================================================================
+    function getCloudConfig() {
+      try { return JSON.parse(localStorage.getItem(CLOUD_KEY) || '{}'); } catch (e) { return {}; }
+    }
+
+    async function pushItemToCloud(item, cfg) {
+      if (!cfg.url) return;
+      const endpoint = cfg.url.replace(/\/$/, '') + '/api/media';
+      const payload = { ...item, videoBlob: null }; // upload JSON + compressed image
+      await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + (cfg.token || '') },
+        body: JSON.stringify(payload)
+      });
+    }
+
+    const WORKER_TEMPLATE = `// Cloudflare Worker + R2 极简旅行影像同步后端（部署后免费 10GB）
+// 1. Cloudflare 控制台新建 R2 Bucket 命名为 travel-media，并绑定变量名 MEDIA_BUCKET
+// 2. 在 Worker 环境变量中添加 SECRET_TOKEN（自设口令）
+export default {
+  async fetch(request, env) {
+    const cors = {
+      'Access-Control-Allow-Origin': '*',
+      'Access-Control-Allow-Methods': 'GET, POST, DELETE, OPTIONS',
+      'Access-Control-Allow-Headers': 'Content-Type, Authorization'
+    };
+    if (request.method === 'OPTIONS') return new Response(null, { headers: cors });
+    const auth = request.headers.get('Authorization') || '';
+    if (env.SECRET_TOKEN && auth !== 'Bearer ' + env.SECRET_TOKEN) {
+      return new Response('Unauthorized', { status: 401, headers: cors });
+    }
+    const url = new URL(request.url);
+    if (url.pathname === '/api/media' && request.method === 'POST') {
+      const item = await request.json();
+      await env.MEDIA_BUCKET.put(\`\${item.tripId}/\${item.id}.json\`, JSON.stringify(item));
+      return Response.json({ ok: true, id: item.id }, { headers: cors });
+    }
+    if (url.pathname === '/api/media' && request.method === 'GET') {
+      const tripId = url.searchParams.get('tripId') || 'nz-2026';
+      const list = await env.MEDIA_BUCKET.list({ prefix: tripId + '/' });
+      const items = [];
+      for (const obj of list.objects) {
+        const data = await env.MEDIA_BUCKET.get(obj.key);
+        if (data) items.push(await data.json());
+      }
+      return Response.json({ items }, { headers: cors });
+    }
+    return new Response('Not Found', { status: 404, headers: cors });
+  }
+};`;
+
+    // =========================================================================
+    // 8. INIT & EVENT BINDINGS
+    // =========================================================================
+    async function refreshCurrentTripMedia() {
+      mediaItems = await dbGetByTrip(currentTripId);
+      renderTripSelector();
+      renderStats();
+      renderDayTabs();
+      renderGallery();
+      renderWorkflowScripts();
+      if (activeView === 'map') renderMap();
+    }
+
+    function initEvents() {
+      // Trip switcher
+      document.getElementById('trip-selector').addEventListener('change', (e) => {
+        currentTripId = e.target.value;
+        activeDay = 'ALL';
+        refreshCurrentTripMedia();
+      });
+
+      // View switcher
+      document.querySelectorAll('.view-tab').forEach(btn => {
+        btn.addEventListener('click', () => {
+          activeView = btn.dataset.view;
+          document.querySelectorAll('.view-tab').forEach(b => {
+            const on = b.dataset.view === activeView;
+            b.className = 'view-tab px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer transition-colors ' +
+              (on ? 'bg-teal-600 text-white' : 'text-[var(--muted-foreground)] hover:text-[var(--foreground)]');
+          });
+          document.getElementById('view-gallery').classList.toggle('hidden', activeView !== 'gallery');
+          document.getElementById('view-map').classList.toggle('hidden', activeView !== 'map');
+          document.getElementById('view-workflow').classList.toggle('hidden', activeView !== 'workflow');
+          if (activeView === 'map') renderMap();
+        });
+      });
+
+      // Filter pills
+      document.querySelectorAll('.filter-pill').forEach(btn => {
+        btn.addEventListener('click', () => {
+          activeFilter = btn.dataset.filter;
+          document.querySelectorAll('.filter-pill').forEach(b => {
+            const on = b.dataset.filter === activeFilter;
+            b.className = 'filter-pill px-2.5 py-1 rounded-lg border font-medium cursor-pointer ' +
+              (on ? 'bg-teal-600 text-white border-teal-600' : 'bg-[var(--background)] border-[var(--border)]');
+          });
+          renderGallery();
+        });
+      });
+
+      // File upload & dropzone
+      const fileInput = document.getElementById('file-input-main');
+      const dz = document.getElementById('dropzone');
+      fileInput.addEventListener('change', () => {
+        handleFilesUpload(fileInput.files);
+        fileInput.value = '';
+      });
+      dz.addEventListener('click', () => fileInput.click());
+      dz.addEventListener('dragover', (e) => { e.preventDefault(); dz.classList.add('drop-active'); });
+      dz.addEventListener('dragleave', () => dz.classList.remove('drop-active'));
+      dz.addEventListener('drop', (e) => {
+        e.preventDefault();
+        dz.classList.remove('drop-active');
+        handleFilesUpload(e.dataTransfer.files);
+      });
+
+      // Lightbox controls
+      document.getElementById('lb-close').addEventListener('click', closeLightbox);
+      document.getElementById('lightbox').addEventListener('click', (e) => { if (e.target.id === 'lightbox') closeLightbox(); });
+      document.getElementById('lb-prev').addEventListener('click', () => openLightbox((lightboxIndex - 1 + filteredItems.length) % filteredItems.length));
+      document.getElementById('lb-next').addEventListener('click', () => openLightbox((lightboxIndex + 1) % filteredItems.length));
+      document.getElementById('lb-star').addEventListener('click', async () => {
+        const item = filteredItems[lightboxIndex];
+        if (!item) return;
+        item.starred = !item.starred;
+        await dbPut(item);
+        document.getElementById('lb-star').textContent = item.starred ? '★ 已精选' : '☆ 精选';
+        renderStats();
+        renderGallery();
+      });
+      document.getElementById('lb-save').addEventListener('click', async () => {
+        const item = filteredItems[lightboxIndex];
+        if (!item) return;
+        item.dayId = document.getElementById('lb-day').value;
+        item.device = document.getElementById('lb-device').value;
+        item.caption = document.getElementById('lb-caption').value.trim();
+        item.extLink = document.getElementById('lb-ext-link').value.trim();
+        await dbPut(item);
+        closeLightbox();
+        await refreshCurrentTripMedia();
+        showToast('✅ 已保存修改');
+      });
+      document.getElementById('lb-delete').addEventListener('click', async () => {
+        const item = filteredItems[lightboxIndex];
+        if (!item) return;
+        await dbDelete(item.id);
+        closeLightbox();
+        await refreshCurrentTripMedia();
+        showToast('🗑️ 已删除该影像');
+      });
+      document.getElementById('lb-download').addEventListener('click', () => {
+        const item = filteredItems[lightboxIndex];
+        if (!item) return;
+        const a = document.createElement('a');
+        a.href = item.videoBlob ? URL.createObjectURL(item.videoBlob) : (item.displayUrl || item.thumbUrl);
+        a.download = `${item.dayId}_${item.name}`;
+        a.click();
+      });
+
+      // New Trip Modal
+      const tripModal = document.getElementById('trip-modal');
+      const closeTripModal = () => { tripModal.classList.add('hidden'); tripModal.classList.remove('flex'); };
+      document.getElementById('btn-new-trip').addEventListener('click', () => {
+        tripModal.classList.remove('hidden');
+        tripModal.classList.add('flex');
+      });
+      document.getElementById('close-trip-modal').addEventListener('click', closeTripModal);
+      document.getElementById('cancel-trip-modal').addEventListener('click', closeTripModal);
+      document.getElementById('trip-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const name = document.getElementById('new-trip-name').value.trim();
+        const startStr = document.getElementById('new-trip-start').value;
+        const endStr = document.getElementById('new-trip-end').value;
+        if (!name || !startStr || !endStr) return;
+        const start = new Date(startStr + 'T00:00:00');
+        const end = new Date(endStr + 'T00:00:00');
+        if (end < start) { showToast('❌ 返程日期不能早于出发日期'); return; }
+        const days = [];
+        let cur = new Date(start);
+        let idx = 1;
+        while (cur <= end && idx <= 30) {
+          const y = cur.getFullYear();
+          const m = String(cur.getMonth() + 1).padStart(2, '0');
+          const d = String(cur.getDate()).padStart(2, '0');
+          days.push({ id: `D${idx}`, date: `${y}-${m}-${d}`, label: `${m}/${d}`, short: `第 ${idx} 天`, folder: `${y}-${m}-${d}_D${idx}` });
+          cur.setDate(cur.getDate() + 1);
+          idx++;
+        }
+        const newTrip = { id: 'trip_' + Date.now().toString(36), name, days };
+        trips.push(newTrip);
+        saveTrips();
+        currentTripId = newTrip.id;
+        activeDay = 'ALL';
+        closeTripModal();
+        refreshCurrentTripMedia();
+        showToast(`✅ 已创建新旅行：${name}`);
+      });
+
+      // Cloud / Backup Modal
+      const cloudModal = document.getElementById('cloud-modal');
+      const closeCloud = () => { cloudModal.classList.add('hidden'); cloudModal.classList.remove('flex'); };
+      document.getElementById('btn-cloud-settings').addEventListener('click', () => {
+        const cfg = getCloudConfig();
+        document.getElementById('cfg-worker-url').value = cfg.url || '';
+        document.getElementById('cfg-worker-token').value = cfg.token || '';
+        cloudModal.classList.remove('hidden');
+        cloudModal.classList.add('flex');
+      });
+      document.getElementById('close-cloud-modal').addEventListener('click', closeCloud);
+      cloudModal.addEventListener('click', (e) => { if (e.target === cloudModal) closeCloud(); });
+
+      document.getElementById('btn-save-cloud').addEventListener('click', () => {
+        const url = document.getElementById('cfg-worker-url').value.trim();
+        const token = document.getElementById('cfg-worker-token').value.trim();
+        localStorage.setItem(CLOUD_KEY, JSON.stringify({ url, token }));
+        renderStats();
+        showToast(url ? '✅ 已保存 Cloudflare R2 云端配置' : '已切换回纯本地离线模式');
+      });
+
+      document.getElementById('btn-pull-cloud').addEventListener('click', async () => {
+        const cfg = getCloudConfig();
+        if (!cfg.url) { showToast('请先填写 Worker URL 并保存'); return; }
+        try {
+          const res = await fetch(cfg.url.replace(/\/$/, '') + '/api/media?tripId=' + encodeURIComponent(currentTripId), {
+            headers: { 'Authorization': 'Bearer ' + (cfg.token || '') }
+          });
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          const data = await res.json();
+          let count = 0;
+          for (const item of (data.items || [])) {
+            if (item && item.id) { await dbPut(item); count++; }
+          }
+          await refreshCurrentTripMedia();
+          showToast(`✅ 已从云端同步 ${count} 个影像`);
+        } catch (e) {
+          showToast('❌ 云端拉取失败，请检查 Worker 地址与口令');
+        }
+      });
+
+      document.getElementById('btn-copy-worker').addEventListener('click', () => {
+        navigator.clipboard?.writeText(WORKER_TEMPLATE).then(() => showToast('✅ 已复制 Cloudflare Worker 代码'));
+      });
+
+      document.getElementById('btn-export-json').addEventListener('click', () => {
+        const trip = getCurrentTrip();
+        const exportItems = mediaItems.map(m => ({ ...m, videoBlob: null }));
+        const blob = new Blob([JSON.stringify({ trip, items: exportItems }, null, 2)], { type: 'application/json' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `travel_archive_${trip.id}_${new Date().toISOString().slice(0, 10)}.json`;
+        a.click();
+        showToast('✅ 已导出旅行归档备份 JSON');
+      });
+
+      document.getElementById('input-import-json').addEventListener('change', async (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        try {
+          const data = JSON.parse(await file.text());
+          if (data.trip && !trips.some(t => t.id === data.trip.id)) {
+            trips.push(data.trip);
+            saveTrips();
+          }
+          let count = 0;
+          for (const item of (data.items || [])) {
+            if (item && item.id) { await dbPut(item); count++; }
+          }
+          await refreshCurrentTripMedia();
+          showToast(`✅ 已成功合并导入 ${count} 个影像`);
+        } catch (err) {
+          showToast('❌ 备份文件格式无效');
+        }
+        e.target.value = '';
+      });
+
+      // Copy SSD folder scripts
+      document.getElementById('btn-copy-sh').addEventListener('click', () => {
+        navigator.clipboard?.writeText(document.getElementById('script-sh').textContent).then(() => showToast('✅ 已复制 Mac/Linux 建目录命令'));
+      });
+      document.getElementById('btn-copy-ps').addEventListener('click', () => {
+        navigator.clipboard?.writeText(document.getElementById('script-ps').textContent).then(() => showToast('✅ 已复制 Windows PowerShell 命令'));
+      });
+    }
+
+    loadTrips();
+    initEvents();
+    refreshCurrentTripMedia();
+  </script>
+</body>
+</html>
